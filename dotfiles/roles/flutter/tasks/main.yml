@@ -1,0 +1,67 @@
+---
+# Linux x86_64 only (Ubuntu, Fedora, Arch, WSL). Flutter publishes no Linux arm64 SDK; macOS is not set up here.
+- name: "{{ role_name }} | Skip on unsupported platforms"
+  ansible.builtin.debug:
+    msg: "Flutter role: only Linux x86_64 is supported, skipping {{ ansible_facts['system'] }}/{{ ansible_facts['machine'] }}"
+  when: ansible_facts['system'] != 'Linux' or ansible_facts['machine'] != 'x86_64'
+
+- name: "{{ role_name }} | Install"
+  when: ansible_facts['system'] == 'Linux' and ansible_facts['machine'] == 'x86_64'
+  block:
+    - name: "{{ role_name }} | Tools the SDK needs (git, curl, unzip, xz, zip)"
+      ansible.builtin.package:
+        name: "{{ ['git', 'curl', 'unzip', 'zip'] + (['xz-utils'] if ansible_facts['os_family'] == 'Debian' else ['xz']) }}"
+        state: present
+      become: true
+      when: can_install_packages | default(false)
+
+    - name: "{{ role_name }} | Installed version"
+      ansible.builtin.slurp:
+        src: "{{ flutter_dir }}/version"
+      register: flutter_installed_version
+      failed_when: false
+
+    - name: "{{ role_name }} | Download and unpack {{ flutter_version }}"
+      when: >-
+        flutter_installed_version.content is not defined
+        or (flutter_installed_version.content | b64decode | trim) != flutter_version
+      block:
+        - name: "{{ role_name }} | Download directory"
+          ansible.builtin.file:
+            path: "{{ ansible_facts['env']['HOME'] }}/.cache"
+            state: directory
+            mode: "0755"
+
+        - name: "{{ role_name }} | Download the SDK (checksum-verified)"
+          ansible.builtin.get_url:
+            url: "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_{{ flutter_version }}-stable.tar.xz"
+            dest: "{{ ansible_facts['env']['HOME'] }}/.cache/flutter_linux_{{ flutter_version }}.tar.xz"
+            checksum: "sha256:{{ flutter_sha256 }}"
+            mode: "0644"
+
+        - name: "{{ role_name }} | Remove the old SDK"
+          ansible.builtin.file:
+            path: "{{ flutter_dir }}"
+            state: absent
+
+        - name: "{{ role_name }} | Parent directory"
+          ansible.builtin.file:
+            path: "{{ flutter_dir | dirname }}"
+            state: directory
+            mode: "0755"
+
+        - name: "{{ role_name }} | Unpack (the archive holds a flutter/ folder)"
+          ansible.builtin.unarchive:
+            src: "{{ ansible_facts['env']['HOME'] }}/.cache/flutter_linux_{{ flutter_version }}.tar.xz"
+            dest: "{{ flutter_dir | dirname }}"
+            remote_src: true
+
+        - name: "{{ role_name }} | Remove the download"
+          ansible.builtin.file:
+            path: "{{ ansible_facts['env']['HOME'] }}/.cache/flutter_linux_{{ flutter_version }}.tar.xz"
+            state: absent
+
+    - name: "{{ role_name }} | No analytics (Flutter and Dart)"
+      ansible.builtin.command: "{{ flutter_dir }}/bin/{{ item }} --disable-analytics"
+      loop: [flutter, dart]
+      changed_when: false

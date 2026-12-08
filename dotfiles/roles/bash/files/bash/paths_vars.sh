@@ -5,6 +5,8 @@ addToPath $GOPATH/bin
 addToPath $HOME/go/bin
 addToPath $HOME/.dotfiles/bin
 addToPath $HOME/.cargo/bin
+addToPath $HOME/.local/share/flutter/bin
+addToPath $HOME/.pub-cache/bin
 addToPath $HOME/.bun/bin
 addToPathFront $HOME/.local/bin
 # ccache

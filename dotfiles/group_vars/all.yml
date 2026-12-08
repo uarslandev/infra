@@ -47,6 +47,7 @@ default_roles:
   - npm
   - go
   - rust
+  - flutter  # pinned SDK (APEX); Linux x86_64 only
   - lua
   - bun
   - clangd

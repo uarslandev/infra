@@ -1,0 +1,10 @@
+---
+role_name: flutter
+
+# Flutter SDK, pinned (APEX's CI uses the same version: .github/workflows/ci.yml there).
+# Upgrade: version + sha256 from
+# https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json, then `dotfiles -t flutter`.
+flutter_version: "3.47.6"
+flutter_sha256: f1631b9c2c8b3529323db412b0d1beacf4a748f8783b0d7cf599a8fd5f461675
+# User-level install, no sudo needed for the SDK itself; on PATH via the zsh/bash paths files.
+flutter_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/flutter"

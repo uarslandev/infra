@@ -10,6 +10,8 @@ addToPath "$HOME/go/bin"
 addToPath "$HOME/.bun/bin"
 addToPath "$HOME/.dotfiles/bin"
 addToPath "$HOME/.cargo/bin"
+addToPath "$HOME/.local/share/flutter/bin"
+addToPath "$HOME/.pub-cache/bin"
 addToPath /opt/whalebrew/bin
 addToPathFront "$HOME/.local/bin"
 addToPathFront /usr/lib/ccache
