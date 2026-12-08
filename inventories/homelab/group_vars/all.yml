@@ -25,6 +25,37 @@ homelab_dns_rewrites:
   - { domain: proxmox.home, answer: 192.168.0.123 }
   - { domain: adguard.home, answer: 192.168.0.162 }
 
+# Block lists for AdGuard (and the Pi-hole trial). Mostly ABP style: ||domain^ also blocks subdomains.
+# Hosts-file and plain-domain lists work too. Removed here = removed on the next run.
+homelab_blocklists:
+  - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  - https://big.oisd.nl
+  - https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+  # HaGeZi: Ultimate (superset of Pro++; may break a site now and then -> allow it in the UI)
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/ultimate.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt
+  # Stops devices and browsers from bypassing the DNS filter via DoH/DoT, public VPNs and proxies
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh-vpn-proxy-bypass.txt
+  # Device telemetry
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.amazon.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.apple.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.samsung.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.winoffice.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.tiktok.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.lgwebos.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.xiaomi.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.huawei.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.roku.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.vivo.txt
+  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.oppo-realme.txt
+  # Firebog "ticked" lists
+  - https://v.firebog.net/hosts/Easylist.txt
+  - https://v.firebog.net/hosts/Easyprivacy.txt
+  - https://v.firebog.net/hosts/Prigent-Ads.txt
+  - https://v.firebog.net/hosts/Admiral.txt
+
 # Networks allowed to reach admin UIs (LAN + WireGuard).
 homelab_admin_networks:
   - 192.168.0.0/24

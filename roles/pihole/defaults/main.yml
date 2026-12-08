@@ -16,36 +16,9 @@ pihole_upstreams:
   - 9.9.9.10
   - 149.112.112.10
 
-# Block lists (mostly ABP style: ||domain^ also blocks subdomains). Edit here, then re-run with --tags pihole.
-# Lists added by this role but no longer listed here are removed again; the installer's StevenBlack default stays.
-pihole_adlists:
-  - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
-  - https://big.oisd.nl
-  - https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
-  # HaGeZi: Ultimate (superset of Pro++; may break a site now and then -> allow it in the UI)
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/ultimate.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt
-  # Stops devices and browsers from bypassing Pi-hole via DoH/DoT, public VPNs and proxies
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh-vpn-proxy-bypass.txt
-  # Device telemetry
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.amazon.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.apple.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.samsung.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.winoffice.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.tiktok.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.lgwebos.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.xiaomi.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.huawei.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.roku.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.vivo.txt
-  - https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/native.oppo-realme.txt
-  # Firebog "ticked" lists
-  - https://v.firebog.net/hosts/Easylist.txt
-  - https://v.firebog.net/hosts/Easyprivacy.txt
-  - https://v.firebog.net/hosts/Prigent-Ads.txt
-  - https://v.firebog.net/hosts/Admiral.txt
+# Block lists: homelab_blocklists in group_vars/all.yml (shared with AdGuard). Re-run with --tags pihole.
+# Lists added by this role but no longer listed there are removed again; the installer's StevenBlack default stays.
+pihole_adlists: "{{ homelab_blocklists }}"
 
 # Own block rules (regex) for things the lists miss. Removed here = removed in Pi-hole.
 pihole_deny_regex:

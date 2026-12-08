@@ -73,6 +73,23 @@
     group: root
     mode: "0750"
 
+- name: AdGuard | Block list helper
+  ansible.builtin.copy:
+    src: set-blocking.py
+    dest: /usr/local/sbin/adguard-set-blocking
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: AdGuard | Block lists, own rules and rate limit
+  ansible.builtin.command:
+    argv:
+      - /usr/local/sbin/adguard-set-blocking
+      - "{{ {'filters': adguard_filters, 'user_rules': adguard_user_rules, 'ratelimit': adguard_ratelimit | int} | to_json }}"
+  register: adguard_blocking_result
+  changed_when: adguard_blocking_result.stdout == 'changed'
+  when: adguard_filters | length > 0 # an empty list would remove every block list
+
 - name: AdGuard | DNS rewrites
   ansible.builtin.command:
     argv:
