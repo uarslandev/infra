@@ -15,6 +15,16 @@ homelab_public_domain: "{{ jellyfin_published_url | urlsplit('hostname') | split
 homelab_local_domain: "home.{{ homelab_public_domain }}"
 homelab_apps_ip: 192.168.0.85
 
+# Local DNS names, served by AdGuard (and the Pi-hole trial). One wildcard to the apps VM (Traefik).
+# The legacy *.home names stay for a while: Traefik redirects them to https://<name>.<homelab_local_domain>.
+homelab_dns_rewrites:
+  - { domain: "*.{{ homelab_local_domain }}", answer: "{{ homelab_apps_ip }}" }
+  - { domain: photos.home, answer: "{{ homelab_apps_ip }}" }
+  - { domain: cloud.home, answer: "{{ homelab_apps_ip }}" }
+  - { domain: media.home, answer: "{{ homelab_apps_ip }}" }
+  - { domain: proxmox.home, answer: 192.168.0.123 }
+  - { domain: adguard.home, answer: 192.168.0.162 }
+
 # Networks allowed to reach admin UIs (LAN + WireGuard).
 homelab_admin_networks:
   - 192.168.0.0/24
