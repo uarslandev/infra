@@ -1,0 +1,9 @@
+---
+- name: Restart systemd-resolved
+  ansible.builtin.systemd_service:
+    name: systemd-resolved
+    state: restarted
+
+- name: Update gravity
+  ansible.builtin.command: pihole -g
+  changed_when: true

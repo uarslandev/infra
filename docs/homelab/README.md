@@ -18,7 +18,8 @@ Proxmox VE (boot SSD: OS only)
 ├── VM 110 "apps" (Ubuntu 26.04, Docker)       Terraform + Ansible
 │   └── datasets mounted via virtiofs at /srv/<name>; stacks in /opt/stacks/<name>
 ├── LXC 120 "adguard"   (Ubuntu 26.04)         LAN DNS
-└── LXC 121 "wireguard" (Ubuntu 26.04)         VPN for admin access, managed in WGDashboard
+├── LXC 121 "wireguard" (Ubuntu 26.04)         VPN for admin access, managed in WGDashboard
+└── LXC 122 "pihole"    (Ubuntu 26.04)         Pi-hole trial next to AdGuard (not handed out by DHCP)
 ```
 
 - **Public access**: Cloudflare Tunnel (`cloudflared` stack, host network). Routes and their DNS records are Terraform

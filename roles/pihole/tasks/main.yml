@@ -1,0 +1,121 @@
+---
+- name: Pi-hole | resolved drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Pi-hole | Free port 53 (disable systemd-resolved stub listener)
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/pihole.conf
+    content: |
+      [Resolve]
+      DNSStubListener=no
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart systemd-resolved
+
+- name: Pi-hole | Flush handlers before starting DNS
+  ansible.builtin.meta: flush_handlers
+
+- name: Pi-hole | Config directory
+  ansible.builtin.file:
+    path: /etc/pihole
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Answers for the unattended installer (it migrates this file into pihole.toml).
+- name: Pi-hole | Pre-seed installer answers
+  ansible.builtin.copy:
+    dest: /etc/pihole/setupVars.conf
+    content: |
+      PIHOLE_INTERFACE=eth0
+      PIHOLE_DNS_1={{ pihole_upstreams[0] }}
+      PIHOLE_DNS_2={{ pihole_upstreams[1] }}
+      QUERY_LOGGING=true
+      INSTALL_WEB_SERVER=true
+      INSTALL_WEB_INTERFACE=true
+      BLOCKING_ENABLED=true
+      DNSMASQ_LISTENING=local
+    owner: root
+    group: root
+    mode: "0644"
+    force: false
+
+- name: Pi-hole | Download installer
+  ansible.builtin.get_url:
+    url: "{{ pihole_installer_url }}"
+    dest: /root/pihole-install.sh
+    mode: "0700"
+
+- name: Pi-hole | Install (unattended)
+  ansible.builtin.command: bash /root/pihole-install.sh --unattended
+  args:
+    creates: /usr/local/bin/pihole
+
+- name: Pi-hole | Read current FTL settings
+  ansible.builtin.command: "pihole-FTL --config {{ item }}"
+  loop: [dns.upstreams, dns.listeningMode]
+  register: pihole_ftl_current
+  changed_when: false
+
+- name: Pi-hole | Upstream DNS servers
+  ansible.builtin.command: >-
+    pihole-FTL --config dns.upstreams '{{ pihole_upstreams | to_json }}'
+  when: pihole_ftl_current.results[0].stdout | trim != '[ ' ~ (pihole_upstreams | join(', ')) ~ ' ]'
+  changed_when: true
+
+- name: Pi-hole | Only answer clients on the local networks
+  ansible.builtin.command: pihole-FTL --config dns.listeningMode LOCAL
+  when: pihole_ftl_current.results[1].stdout | trim != 'LOCAL'
+  changed_when: true
+
+- name: Pi-hole | Web UI password from SOPS
+  ansible.builtin.command:
+    argv: [pihole, setpassword, "{{ pihole_admin_password }}"]
+  no_log: true
+  changed_when: false
+
+- name: Pi-hole | Block lists
+  ansible.builtin.command:
+    argv:
+      - pihole-FTL
+      - sqlite3
+      - /etc/pihole/gravity.db
+      - >-
+        INSERT OR IGNORE INTO adlist (address, enabled, comment)
+        VALUES ('{{ item | replace("'", "''") }}', 1, 'managed by ansible');
+        SELECT changes();
+  loop: "{{ pihole_adlists }}"
+  register: pihole_adlist_result
+  changed_when: pihole_adlist_result.stdout | trim != '0'
+  notify: Update gravity
+
+- name: Pi-hole | Remove block lists this role added that are no longer listed
+  vars:
+    pihole_keep_sql: "'{{ pihole_adlists | map('replace', \"'\", \"''\") | join(\"', '\") }}'"
+    pihole_stale_sql: >-
+      SELECT id FROM adlist WHERE comment = 'managed by ansible'
+      AND address NOT IN ({{ pihole_keep_sql }})
+  ansible.builtin.command:
+    argv:
+      - pihole-FTL
+      - sqlite3
+      - /etc/pihole/gravity.db
+      - >-
+        BEGIN;
+        CREATE TEMP TABLE stale AS {{ pihole_stale_sql }};
+        DELETE FROM adlist_by_group WHERE adlist_id IN (SELECT id FROM stale);
+        DELETE FROM gravity WHERE adlist_id IN (SELECT id FROM stale);
+        DELETE FROM antigravity WHERE adlist_id IN (SELECT id FROM stale);
+        DELETE FROM adlist WHERE id IN (SELECT id FROM stale);
+        SELECT COUNT(*) FROM stale;
+        COMMIT;
+  register: pihole_adlist_prune
+  changed_when: pihole_adlist_prune.stdout | trim != '0'
+  notify: Update gravity
