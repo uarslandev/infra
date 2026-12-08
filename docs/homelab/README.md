@@ -32,6 +32,9 @@ Proxmox VE (boot SSD: OS only)
   Admin UIs are LAN/VPN only (`lan-only` middleware). Old `*.home` names redirect to the new ones.
 - **Admin access from outside**: WireGuard. Its devices (peers) are managed in WGDashboard at
   `https://vpn.home.<domain>` (role `wgdashboard`; its port only accepts Traefik).
+  The router forwards UDP 51820 to the WireGuard LXC (192.168.0.93). New peers get the home's public IPv4 as
+  endpoint, looked up on every `--tags wireguard` run. After the IP changes (e.g. a move), re-run it and update
+  the endpoint on each device. A DNS name instead: SOPS `wgdashboard_remote_endpoint`.
 - **Monitoring**: Prometheus + Alertmanager + Grafana (`stacks/monitoring`, Grafana on port 3000 of the apps VM,
   user `admin`, password: `sops decrypt --extract '["grafana_admin_password"]' secrets/homelab.sops.yml`).
   Every host runs `prometheus-node-exporter` (ZFS + SMART on the Proxmox host); HTTP/DNS checks via blackbox;
