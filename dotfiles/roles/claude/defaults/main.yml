@@ -4,3 +4,9 @@ role_name: claude
 claude_config_root: "{{ ansible_facts['env']['HOME'] }}/.claude"
 claude_skills_source: "{{ role_path }}/files/skills"
 claude_skills_dest: "{{ claude_config_root }}/skills"
+
+# Plugins from GitHub marketplaces that the role installs when missing (also add each to enabledPlugins in
+# files/settings.json, so installing it doesn't rewrite that tracked file). Not pinned: a marketplace follows
+# its repo's default branch.
+claude_marketplace_plugins:
+  - { plugin: superpowers, marketplace: superpowers-marketplace, repo: obra/superpowers-marketplace }

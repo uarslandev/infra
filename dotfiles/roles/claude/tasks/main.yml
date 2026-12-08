@@ -220,3 +220,27 @@
     dest: "{{ ansible_facts['env']['HOME'] }}/.claude/.lsp.json"
     state: link
     force: true
+
+# Plugins from third-party marketplaces, installed headless so a fresh machine (e.g. the dev VM) has them.
+# superpowers: brainstorming, writing-plans, subagent-driven-development (APEX's sprint plans use them).
+- name: "{{ role_name }} | Installed plugins"
+  ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/claude plugin list"
+  register: claude_plugin_list
+  changed_when: false
+  failed_when: false
+
+- name: "{{ role_name }} | Marketplace and plugin: {{ item.plugin }}"
+  ansible.builtin.shell: |
+    set -e
+    claude=$HOME/.local/bin/claude
+    "$claude" plugin marketplace list | grep -q "{{ item.marketplace }}" || "$claude" plugin marketplace add "{{ item.repo }}"
+    "$claude" plugin install "{{ item.plugin }}@{{ item.marketplace }}"
+  args:
+    executable: /bin/bash
+  loop: "{{ claude_marketplace_plugins }}"
+  loop_control:
+    label: "{{ item.plugin }}@{{ item.marketplace }}"
+  when:
+    - claude_plugin_list.rc == 0
+    - (item.plugin ~ '@' ~ item.marketplace) not in claude_plugin_list.stdout
+  changed_when: true
