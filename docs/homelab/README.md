@@ -64,6 +64,7 @@ make homelab-check              # Ansible dry run
 make homelab                    # apply everything
 ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventories/homelab homelab.yml --tags apps   # only the apps VM
 make homelab-lint               # before committing
+make urls                       # every web address (LAN/VPN and public), e.g. for bookmarks
 ```
 
 - Edit secrets: `sops secrets/homelab.sops.yml`.

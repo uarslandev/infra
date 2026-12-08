@@ -31,6 +31,7 @@ Back to [[Home]]. Everything is run from **WSL** in the repo root (`~/.infra`), 
 | `new-deploy-key NAME=x COMMENT=y` | `new-deploy-key.sh` | read-only GitHub deploy key into SOPS |
 | `new-stack NAME=… IMAGE=… PORT=…` | `new-stack.sh` | scaffolds a new app |
 | `ssh-config` | `ssh-config.sh --windows` | `ssh apps`, `ssh proxmox`, … for WSL and Windows |
+| `urls` | `urls.sh` | every web address the homelab serves, built from the Traefik and Cloudflare routes |
 | `dotfiles` / `dotfiles-check` | the dev-environment playbook | → [[Dev environment (dotfiles)]] |
 
 > [!tip] `ANSIBLE_CONFIG=ansible.cfg`
@@ -106,5 +107,6 @@ Terraform believes nothing exists and tries to create everything again, which fa
 | `cf-terraform.sh` | runs Terraform for Cloudflare with the token, IDs and domain from SOPS in memory → [[Cloudflare]] |
 | `tfstate.sh` | backup / restore / check of the encrypted state copy |
 | `ssh-config.sh` | SSH host entries from the inventory, for WSL and Windows |
+| `urls.sh` | lists all service addresses (domain from SOPS) |
 | `check-secrets.sh` | checks the secret files are really encrypted (CI runs it) |
 | `bootstrap-secrets.sh` | one-time: built the secret files from the old live system |
