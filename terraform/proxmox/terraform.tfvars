@@ -18,6 +18,14 @@ apps_vm = {
   disk_gb   = 64
 }
 
+dev_vm = { # remote dev box for coding agents; no ZFS shares, no homelab secrets
+  vm_id     = 111
+  ip        = "192.168.0.87"
+  cores     = 4
+  memory_mb = 8192
+  disk_gb   = 64
+}
+
 virtiofs_shares = {
   immich    = "/tank/immich"
   nextcloud = "/tank/nextcloud"

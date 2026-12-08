@@ -1,0 +1,5 @@
+---
+# Dev VM: inputs of the `common` role (the admin user from cloud-init).
+target_user: "{{ ansible_user }}"
+user_home: "/home/{{ target_user }}"
+user_bin: "{{ user_home }}/.local/bin"

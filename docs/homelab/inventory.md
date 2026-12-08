@@ -17,6 +17,7 @@ What existed before the rebuild is summarised under "Removed in the rebuild" bel
 | ID | Type | Name | OS | Purpose |
 | --- | --- | --- | --- | --- |
 | 110 | VM | apps | Ubuntu 26.04 | Docker host for all stacks (8 cores, 24 GB) |
+| 111 | VM | dev | Ubuntu 26.04 | Remote dev box for coding agents, Docker (4 cores, 8 GB, 192.168.0.87); no ZFS shares, no homelab secrets |
 | 120 | LXC | adguard | Ubuntu 26.04 | LAN DNS (AdGuard Home v0.107.78) |
 | 121 | LXC | wireguard | Ubuntu 26.04 | WireGuard VPN (5 peers, config restored unchanged) and WGDashboard v4.3.4 (since 2026-11-16; 2 GB for its frontend build) |
 

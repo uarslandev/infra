@@ -52,6 +52,17 @@ variable "apps_vm" {
   })
 }
 
+variable "dev_vm" {
+  description = "Remote dev box for coding agents (no ZFS shares, no homelab secrets)."
+  type = object({
+    vm_id     = number
+    ip        = string
+    cores     = number
+    memory_mb = number
+    disk_gb   = number
+  })
+}
+
 variable "virtiofs_shares" {
   description = "ZFS dataset paths on the host shared into the apps VM via virtiofs (mapping name => host path)."
   type        = map(string)

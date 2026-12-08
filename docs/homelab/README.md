@@ -17,6 +17,7 @@ Proxmox VE (boot SSD: OS only)
 │   └── tank/apex        APEX sync server (PocketBase database + uploads)
 ├── VM 110 "apps" (Ubuntu 26.04, Docker)       Terraform + Ansible
 │   └── datasets mounted via virtiofs at /srv/<name>; stacks in /opt/stacks/<name>
+├── VM 111 "dev"  (Ubuntu 26.04, Docker)       remote dev box for coding agents (`ssh dev`); no shares, no secrets
 ├── LXC 120 "adguard"   (Ubuntu 26.04)         LAN DNS
 └── LXC 121 "wireguard" (Ubuntu 26.04)         VPN for admin access, managed in WGDashboard
 ```

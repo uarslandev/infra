@@ -33,6 +33,17 @@
     - node_exporter
     - stacks
 
+- name: Dev VM (remote dev box, no homelab secrets)
+  hosts: dev
+  tags: [dev]
+  vars:
+    can_become: true # input of the `common` role
+  roles:
+    - common
+    - ssh_access
+    - docker_host
+    - node_exporter
+
 - name: AdGuard Home
   hosts: adguard
   tags: [adguard]
