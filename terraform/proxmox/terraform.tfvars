@@ -43,11 +43,4 @@ containers = {
     memory_mb = 2048
     disk_gb   = 4
   }
-  pihole = { # trial next to AdGuard; remove this block to retire it
-    vm_id     = 122
-    ip        = "192.168.0.164"
-    cores     = 1
-    memory_mb = 1024
-    disk_gb   = 4
-  }
 }

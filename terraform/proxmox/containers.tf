@@ -1,4 +1,4 @@
-# Small infrastructure services as unprivileged Ubuntu LXCs (AdGuard Home, WireGuard, Pi-hole trial).
+# Small infrastructure services as unprivileged Ubuntu LXCs (AdGuard Home, WireGuard).
 # Root login is key-only; Ansible configures the services.
 
 resource "proxmox_virtual_environment_container" "lxc" {

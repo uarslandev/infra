@@ -26,8 +26,7 @@ Admin PC / laptop (WSL)  ── git push ──►  GitHub uarslandev/infra  ◄
 Proxmox host ── ZFS tank (mirror): immich · nextcloud · jellyfin · syncthing · appdata · apex · legacy
    ├─ VM  110 apps       Docker: Traefik · Immich · Nextcloud · Jellyfin · Syncthing · Monitoring · APEX · cloudflared
    ├─ LXC 120 adguard    LAN DNS (*.home.<domain> -> apps)
-   ├─ LXC 121 wireguard  VPN for access from outside, managed in WGDashboard
-   └─ LXC 122 pihole     Pi-hole trial next to AdGuard
+   └─ LXC 121 wireguard  VPN for access from outside, managed in WGDashboard
 ```
 
 ## The tools

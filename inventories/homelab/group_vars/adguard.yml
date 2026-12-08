@@ -1,9 +1,8 @@
 ---
-# DNS rewrites (exact list; anything else is removed). The list itself is homelab_dns_rewrites in all.yml,
-# shared with the Pi-hole trial.
+# DNS rewrites (exact list; anything else is removed). The list itself is homelab_dns_rewrites in all.yml.
 adguard_dns_rewrites: "{{ homelab_dns_rewrites }}"
 
-# Block lists: the shared list in all.yml (same lists as the Pi-hole trial, ~97% on adblock tests).
+# Block lists: the shared list in all.yml (~97% on adblock tests).
 adguard_filters: "{{ homelab_blocklists }}"
 adguard_user_rules:
   - '/(^|[.-])stsdk\.vivo\.com\.cn$/' # vivo analytics SDK (abeacdataort-stsdk, nrt-stsdk, ...)
