@@ -17,14 +17,14 @@
 
     - name: "{{ role_name }} | Installed version"
       ansible.builtin.slurp:
-        src: "{{ flutter_dir }}/version"
+        src: "{{ flutter_dir }}/bin/cache/flutter.version.json"
       register: flutter_installed_version
       failed_when: false
 
     - name: "{{ role_name }} | Download and unpack {{ flutter_version }}"
       when: >-
         flutter_installed_version.content is not defined
-        or (flutter_installed_version.content | b64decode | trim) != flutter_version
+        or (flutter_installed_version.content | b64decode | from_json).frameworkVersion | default('') != flutter_version
       block:
         - name: "{{ role_name }} | Download directory"
           ansible.builtin.file:
