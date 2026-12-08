@@ -44,6 +44,10 @@ dotfiles --uninstall neovim
 dotsave "message"          # commit + push the repo (shell helper; also: wip "message")
 ```
 
+Neovim is craftzdog's agentic setup: the agent (Claude Code) runs in a herdr pane next to Neovim, and
+Neovim is for steering it and reviewing its diffs. Keys and the workflow: `dotfiles/roles/neovim/README.md`.
+The same setup runs on the [[Dev VM]], so a session there looks exactly like one on your PC.
+
 New tool = new role in `dotfiles/roles/<tool>/` (install tasks + `files/`), added to `default_roles`.
 
 ## Extras

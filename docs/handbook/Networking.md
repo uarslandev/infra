@@ -25,7 +25,16 @@ immich_server container
 - **DNS rewrites are code**: `inventories/homelab/group_vars/adguard.yml` is the exact list; anything
   else is removed on the next run. One wildcard sends `*.home.<domain>` to the apps VM; a few old
   `*.home` names stay for now (Traefik redirects them).
+- **Block lists are code too**: `homelab_blocklists` in `inventories/homelab/group_vars/all.yml` (about
+  23 lists: OISD big, HaGeZi Ultimate, StevenBlack, device-telemetry lists, Firebog). The helper
+  `roles/adguard/files/set-blocking.py` makes AdGuard's lists match exactly (a list removed from the file is
+  removed from AdGuard), adds own rules (`adguard_user_rules` in `group_vars/adguard.yml`) and turns the
+  per-client **rate limit off** (a busy PC hit the default and got refused answers). This blocks about 97%
+  on adblock test pages; what is left (ads served from the site's own domain, empty ad boxes) needs a
+  browser blocker like uBlock Origin, DNS can't see it.
 - The rest of AdGuard's settings stay editable in its web UI.
+- History: a Pi-hole trial (LXC 122, December 2026) ran the same lists; AdGuard got them and Pi-hole was
+  removed.
 - The servers themselves use the router as DNS, so the homelab does not depend on AdGuard to boot.
 
 ## Traefik
@@ -55,6 +64,9 @@ immich_server container
   password is the secret `wgdashboard_admin_password` (a change made in the web UI is reset on the next
   run); two-factor can be turned on in the UI. Peers added there are not in SOPS.
 - Its network is in `homelab_admin_networks`, so `lan-only` lets it through.
+- **From outside**: the router forwards UDP 51820 to the LXC (192.168.0.93). New peers get the home's
+  public IPv4 as endpoint, looked up on each `make homelab TAGS=wireguard` run. The IP is dynamic: after
+  a router reconnect or a move, re-run that and update the `Endpoint` line on each device.
 - Quirk: Ubuntu's AppArmor profile for `wg-quick` breaks inside an unprivileged LXC; the role disables
   just that profile there.
 - New device: [[Runbooks#New device]].

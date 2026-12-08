@@ -26,6 +26,7 @@ vault (Obsidian → *Open folder as vault*), so these notes and the older homela
 - [[Secrets]]: what is secret, where it lives, how it gets to the server.
 - [[Monitoring and alerts]]: Prometheus, Grafana, Alertmanager.
 - [[APEX on the homelab]]: the one app built from your own code.
+- [[Dev VM]]: the remote dev box where Claude Code keeps working while your PC is off.
 - [[CI, Renovate and agents]]: what checks every push, who proposes updates.
 
 ## Doing things

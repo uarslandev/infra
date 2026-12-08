@@ -12,6 +12,8 @@ This repo (`uarslandev/infra`, public) holds all infrastructure, as two separate
    inventory), roles (`common`, `ssh_access`, `proxmox_host`, `zfs_datasets`, `sanoid`, `node_exporter`, `docker_host`,
    `stacks`, `adguard`, `wireguard`, `wgdashboard`), `stacks/`, `terraform/proxmox/`, `terraform/cloudflare/`, `secrets/`,
    `scripts/homelab/`, `docs/homelab/`. Only run explicitly. Start with `docs/homelab/README.md`.
+   Guests: VM 110 `apps` (all stacks), VM 111 `dev` (remote dev box for coding agents, no data, no secrets),
+   LXC 120 `adguard` (LAN DNS + block lists), LXC 121 `wireguard` (VPN + WGDashboard).
 
 The two projects never share roles or vars (both have e.g. a `wireguard` role); run dev-env Ansible from `dotfiles/`.
 
@@ -31,6 +33,8 @@ The two projects never share roles or vars (both have e.g. a `wireguard` role); 
 - **Pin versions** (container images, Terraform providers, Ansible collections). No `:latest`.
 - SSH is key-only everywhere (role `ssh_access`). Never remove the last key or the Proxmox node key; test changes with an
   open safety session (`ssh -o ControlMaster=yes -o ControlPersist=20m -fN ...`) before reloading sshd.
+- **Docs are part of the change.** Update `docs/homelab/` (ops reference for agents) and `docs/handbook/` (plain-language
+  tutorials for the owner, an Obsidian vault) in the same commit as the code they describe.
 - Before committing homelab changes: `make homelab-lint` (syntax, ansible-lint production, terraform fmt/validate, secrets encrypted).
 
 ## Gotchas

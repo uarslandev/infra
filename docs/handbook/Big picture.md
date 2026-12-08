@@ -33,6 +33,8 @@ Proxmox host (one physical server)
 ├── ZFS pool tank: immich · nextcloud · jellyfin · syncthing · appdata · apex · legacy
 ├── VM  110 "apps"       Ubuntu 26.04 + Docker: every app (Traefik, Immich, Nextcloud, Jellyfin,
 │                        Syncthing, monitoring, APEX, cloudflared)
+├── VM  111 "dev"        Ubuntu 26.04 + Docker: remote dev box, coding agents keep running
+│                        here while your PC is off (no data, no secrets), see [[Dev VM]]
 ├── LXC 120 "adguard"    LAN DNS: *.home.<domain> → apps VM
 └── LXC 121 "wireguard"  VPN for reaching all of this from outside
 ```
