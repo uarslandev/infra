@@ -56,8 +56,8 @@ apex_uid: 10090 # unprivileged PocketBase user; owns /srv/apex/pb_data
 # transactional provider on the real domain before a public release.
 apex_smtp_host: "{{ 'smtp.gmail.com' if apex_smtp_password is defined else '' }}"
 apex_smtp_port: 587
-apex_smtp_username: uarslandev@gmail.com
-apex_mail_from: uarslandev@gmail.com
+# apex_smtp_username (the Gmail address) is the SOPS secret of the same name; mail goes out from it.
+apex_mail_from: "{{ apex_smtp_username }}"
 apex_app_url: "https://apex.{{ homelab_public_domain }}"
 # From https://api.github.com/meta (ssh_keys); pinned so the clone never trusts an unknown host key.
 apex_github_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
