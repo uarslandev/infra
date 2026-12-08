@@ -21,13 +21,20 @@
 - name: Pi-hole | Flush handlers before starting DNS
   ansible.builtin.meta: flush_handlers
 
-- name: Pi-hole | Config directory
+- name: Pi-hole | Check whether Pi-hole is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/pihole
+  register: pihole_installed
+
+# Before the first install only; afterwards /etc/pihole belongs to the pihole user (FTL writes its config there).
+- name: Pi-hole | Config directory for the installer answers
   ansible.builtin.file:
     path: /etc/pihole
     state: directory
     owner: root
     group: root
     mode: "0755"
+  when: not pihole_installed.stat.exists
 
 # Answers for the unattended installer (it migrates this file into pihole.toml).
 - name: Pi-hole | Pre-seed installer answers
@@ -58,21 +65,50 @@
   args:
     creates: /usr/local/bin/pihole
 
+- name: Pi-hole | Config directory owned by Pi-hole (FTL saves settings here)
+  ansible.builtin.file:
+    path: /etc/pihole
+    state: directory
+    owner: pihole
+    group: pihole
+    mode: "0755"
+
 - name: Pi-hole | Read current FTL settings
   ansible.builtin.command: "pihole-FTL --config {{ item }}"
-  loop: [dns.upstreams, dns.listeningMode]
+  loop: [dns.upstreams, dns.listeningMode, misc.dnsmasq_lines]
   register: pihole_ftl_current
   changed_when: false
 
 - name: Pi-hole | Upstream DNS servers
-  ansible.builtin.command: >-
-    pihole-FTL --config dns.upstreams '{{ pihole_upstreams | to_json }}'
+  ansible.builtin.command:
+    argv: [pihole-FTL, --config, dns.upstreams, "{{ pihole_upstreams | to_json }}"]
   when: pihole_ftl_current.results[0].stdout | trim != '[ ' ~ (pihole_upstreams | join(', ')) ~ ' ]'
   changed_when: true
 
 - name: Pi-hole | Only answer clients on the local networks
   ansible.builtin.command: pihole-FTL --config dns.listeningMode LOCAL
   when: pihole_ftl_current.results[1].stdout | trim != 'LOCAL'
+  changed_when: true
+
+# Wildcards become dnsmasq address= (domain + subdomains), exact names host-record= (A + reverse).
+- name: Pi-hole | Local DNS names
+  vars:
+    pihole_dnsmasq_lines: >-
+      {%- set out = [] -%}
+      {%- for r in pihole_dns_rewrites -%}
+      {%- if r.domain.startswith('*.') -%}
+      {%- set _ = out.append('address=/' ~ r.domain[2:] ~ '/' ~ r.answer) -%}
+      {%- else -%}
+      {%- set _ = out.append('host-record=' ~ r.domain ~ ',' ~ r.answer) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ out }}
+  ansible.builtin.command:
+    argv: [pihole-FTL, --config, misc.dnsmasq_lines, "{{ pihole_dnsmasq_lines | to_json }}"]
+  no_log: true # the rendered lines contain the private local domain
+  when: >-
+    pihole_ftl_current.results[2].stdout | trim !=
+    ('[ ' ~ (pihole_dnsmasq_lines | join(', ')) ~ ' ]' if pihole_dnsmasq_lines else '[]')
   changed_when: true
 
 - name: Pi-hole | Web UI password from SOPS
@@ -119,3 +155,27 @@
   register: pihole_adlist_prune
   changed_when: pihole_adlist_prune.stdout | trim != '0'
   notify: Update gravity
+
+# domainlist type 3 = regex deny. Only rows with this comment are managed here.
+- name: Pi-hole | Own regex block rules
+  vars:
+    pihole_regex_sql: "'{{ pihole_deny_regex | map('replace', \"'\", \"''\") | join(\"', '\") }}'"
+  ansible.builtin.command:
+    argv:
+      - pihole-FTL
+      - sqlite3
+      - /etc/pihole/gravity.db
+      - >-
+        BEGIN;
+        {% for r in pihole_deny_regex %}
+        INSERT OR IGNORE INTO domainlist (type, domain, enabled, comment)
+        VALUES (3, '{{ r | replace("'", "''") }}', 1, 'managed by ansible');
+        {% endfor %}
+        SELECT total_changes();
+        DELETE FROM domainlist WHERE type = 3 AND comment = 'managed by ansible'
+        AND domain NOT IN ({{ pihole_regex_sql if pihole_deny_regex else "''" }});
+        SELECT changes();
+        COMMIT;
+  register: pihole_regex_result
+  changed_when: (pihole_regex_result.stdout_lines | map('int') | sum) > 0
+  notify: Reload lists
