@@ -13,7 +13,7 @@ browser or your phone.
 | Address | 192.168.0.87, `ssh dev` (after `make ssh-config`) |
 | Code | `terraform/proxmox/dev_vm.tf`, play "Dev VM" in `homelab.yml`, group `dev` in the inventory |
 | Installed by Ansible | `common`, `ssh_access` (your keys only), `docker_host` (Docker + Compose), `node_exporter` |
-| Installed by you | the dev environment: the dotfiles bootstrap (zsh, Neovim, herdr, Claude Code, mise, ...) |
+| Installed by you | the dev environment: the dotfiles bootstrap (zsh, Neovim, herdr, Claude Code with the superpowers plugin, mise, Flutter 3.47.6, ...) |
 
 ## Why a separate VM
 
@@ -55,6 +55,16 @@ Ways back into a running session:
 4. GitHub: `gh auth login` with a fine-grained token **limited to the project repos** (apex, kata, ...),
    not `infra`. An agent that can push to `infra` could change what later runs as root on every host.
 5. Clone the project, start herdr, and give the agent its task.
+
+## Android builds (.aab)
+
+The dev VM runs `flutter analyze` and `flutter test`. It has no JDK, no Android SDK and, on purpose, no
+upload key: a signing key does not belong on a box where agents run unattended. Release bundles are
+built on the PC (releases are manual anyway). To fetch any file from the VM:
+
+```bash
+scp dev:~/apex/build/app/outputs/bundle/release/app-release.aab ~/Downloads/
+```
 
 ## Safety
 
