@@ -6,6 +6,11 @@
 # (accepted for this trial; a pinned setup would use the Docker image instead).
 pihole_installer_url: "https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh"
 
+# Per-client rate limit (queries per interval in seconds). 0 = off: the default 1000/60s
+# refused every query from a busy PC (DNS_PROBE_FINISHED_BAD_CONFIG). LAN-only resolver, so off is fine.
+pihole_rate_limit_count: 0
+pihole_rate_limit_interval: 60
+
 # Upstream resolvers (Quad9, unfiltered, no ECS). Pi-hole has no built-in DoH client.
 pihole_upstreams:
   - 9.9.9.10

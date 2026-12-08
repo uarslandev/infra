@@ -75,7 +75,7 @@
 
 - name: Pi-hole | Read current FTL settings
   ansible.builtin.command: "pihole-FTL --config {{ item }}"
-  loop: [dns.upstreams, dns.listeningMode, misc.dnsmasq_lines]
+  loop: [dns.upstreams, dns.listeningMode, misc.dnsmasq_lines, dns.rateLimit.count, dns.rateLimit.interval]
   register: pihole_ftl_current
   changed_when: false
 
@@ -88,6 +88,17 @@
 - name: Pi-hole | Only answer clients on the local networks
   ansible.builtin.command: pihole-FTL --config dns.listeningMode LOCAL
   when: pihole_ftl_current.results[1].stdout | trim != 'LOCAL'
+  changed_when: true
+
+- name: Pi-hole | Rate limit per client
+  ansible.builtin.command:
+    argv: [pihole-FTL, --config, "dns.rateLimit.{{ item.key }}", "{{ item.value }}"]
+  loop:
+    - { key: count, value: "{{ pihole_rate_limit_count }}", current: "{{ pihole_ftl_current.results[3].stdout | trim }}" }
+    - { key: interval, value: "{{ pihole_rate_limit_interval }}", current: "{{ pihole_ftl_current.results[4].stdout | trim }}" }
+  loop_control:
+    label: "{{ item.key }}={{ item.value }}"
+  when: item.current != item.value | string
   changed_when: true
 
 # Wildcards become dnsmasq address= (domain + subdomains), exact names host-record= (A + reverse).
