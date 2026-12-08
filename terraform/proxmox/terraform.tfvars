@@ -33,7 +33,7 @@ containers = {
     vm_id     = 120
     ip        = "192.168.0.162"
     cores     = 1
-    memory_mb = 512
+    memory_mb = 1024 # 512 was OOM-killed reloading filters after downtime
     disk_gb   = 4
   }
   wireguard = {
