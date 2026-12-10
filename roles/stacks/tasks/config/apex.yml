@@ -35,3 +35,52 @@
     owner: "{{ apex_uid }}"
     group: "{{ apex_uid }}"
     mode: "0750"
+
+# Deploys from the dev VM (docs/homelab/how-deploys-work.md, "APEX from the dev VM"): a user whose only
+# key runs /usr/local/sbin/apex-deploy as root, and nothing else. Not the ssh_access user, whose
+# authorized_keys is managed exclusively; no age key or homelab secret leaves the admin PC.
+- name: APEX | Deploy script
+  ansible.builtin.template:
+    src: apex-deploy.j2
+    dest: /usr/local/sbin/apex-deploy
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: APEX | Deploy user
+  ansible.builtin.user:
+    name: apex-deploy
+    system: true
+    shell: /bin/bash # sshd runs the forced command through the login shell
+    create_home: true
+    password_lock: true
+
+- name: APEX | Deploy user's .ssh (root-owned, so the user cannot change its own key)
+  ansible.builtin.file:
+    path: /home/apex-deploy/.ssh
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: APEX | Deploy keys, each forced to the deploy script
+  ansible.builtin.copy:
+    content: |
+      {% for key in apex_deploy_keys | default([]) %}
+      restrict,command="sudo -n /usr/local/sbin/apex-deploy" {{ key }}
+      {% endfor %}
+    dest: /home/apex-deploy/.ssh/authorized_keys
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: APEX | sudo for the deploy script only, keeping the words typed after the host
+  ansible.builtin.copy:
+    content: |
+      Defaults!/usr/local/sbin/apex-deploy env_keep += "SSH_ORIGINAL_COMMAND"
+      apex-deploy ALL=(root) NOPASSWD: /usr/local/sbin/apex-deploy
+    dest: /etc/sudoers.d/apex-deploy
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

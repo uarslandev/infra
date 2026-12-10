@@ -74,6 +74,28 @@ Updating APEX:
 PocketBase applies new migrations at start. Before an upgrade that changes the schema, take a backup in the admin
 UI. Rolling back: set the old hash again and deploy (a migration that already ran is not undone by this).
 
+### APEX from the dev VM
+
+A coding agent on the dev VM can ship an APEX release without the age key: the apps VM has a user
+`apex-deploy` whose only key (the dev VM's `~/.ssh/apex_deploy`, listed in `apex_deploy_keys`) is forced to
+run `/usr/local/sbin/apex-deploy` as root (sudo allows that file only). From the dev VM (`Host apex-deploy` in
+its `~/.ssh/config`):
+
+```
+ssh apex-deploy status          # commit checked out and in .env, the two containers
+ssh apex-deploy backup          # pb_data archive in /var/backups/apex (as make apex-backup)
+ssh apex-deploy logs            # last 100 lines of PocketBase
+ssh apex-deploy deploy <sha>    # backup, build that commit, restart, wait until both are healthy
+```
+
+- Only a full commit already on `origin/main` of the APEX repo is accepted; anything else is refused.
+- It reuses the `.env` and `compose.yml` the last apps play wrote, changing only `APEX_VERSION`; the image is
+  built before `.env` names it, so a failed build leaves the running version alone.
+- Then commit the same hash as `apex_version` here (the agent does), so the next apps play from the PC changes
+  nothing. A change to `stacks/apex/compose.yml` or the `.env` template still needs that play.
+- Installed and kept by `roles/stacks/tasks/config/apex.yml`; remove the key from `apex_deploy_keys` and run the
+  play to take the access away.
+
 ## Adding a new app
 
 ### A: a published image

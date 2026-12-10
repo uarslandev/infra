@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# APEX deploys from the dev VM, without the age key there. The dev VM's key logs in as apex-deploy,
+# whose authorized_keys forces `sudo -n /usr/local/sbin/apex-deploy`; sudo allows only this file and
+# keeps SSH_ORIGINAL_COMMAND, the words typed after the host:
+#   ssh apex-deploy status          the commit checked out and in .env, the containers
+#   ssh apex-deploy backup          a consistent pb_data archive (as scripts/homelab/apex-backup.sh)
+#   ssh apex-deploy logs            the last 100 lines of PocketBase's log
+#   ssh apex-deploy deploy <sha>    backup, build that commit of main, restart, wait for healthy
+# Only a full commit already on origin/main is deployed. The .env (secrets) and compose.yml stay as
+# the last apps play left them; the next play renders the same APEX_VERSION once infra pins it.
+set -euo pipefail
+umask 077
+dir={{ stacks_root }}/apex
+{% raw %}
+src=$dir/src
+export GIT_SSH_COMMAND="ssh -i $dir/deploy_key -o UserKnownHostsFile=$dir/known_hosts -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+
+fail() { echo "apex-deploy: $*" >&2; exit 1; }
+
+status() {
+  echo "checkout: $(git -C "$src" rev-parse HEAD)"
+  echo "env:      $(grep '^APEX_VERSION=' "$dir/.env" | cut -d= -f2)"
+  docker ps --all --filter name=apex- --format '{{.Names}}: {{.Status}}'
+}
+
+backup() {
+  local backups=/var/backups/apex file
+  file="$backups/pb_data-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+  install -d -m 0700 "$backups"
+  docker stop apex-pocketbase >/dev/null
+  trap 'docker start apex-pocketbase >/dev/null' EXIT
+  tar -czf "$file" -C /srv/apex pb_data
+  chmod 0600 "$file"
+  docker start apex-pocketbase >/dev/null
+  trap - EXIT
+  echo "backup: $file ($(du -h "$file" | cut -f1))"
+}
+
+wait_healthy() {
+  local health
+  for _ in $(seq 60); do
+    health=$(docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null || true)
+    if [[ $health == healthy ]]; then echo "$1: healthy"; return; fi
+    sleep 5
+  done
+  fail "$1 is not healthy after 5 minutes (docker logs $1)"
+}
+
+deploy() {
+  local sha=${1:-}
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || fail "deploy needs a full 40-character commit"
+  git -C "$src" fetch --quiet origin main
+  git -C "$src" merge-base --is-ancestor "$sha" origin/main 2>/dev/null ||
+    fail "$sha is not on origin/main (push it first)"
+  backup
+  git -C "$src" checkout --quiet --force --detach "$sha"
+  # Built before .env names it: a failed build leaves the running version and .env as they were.
+  APEX_VERSION=$sha docker compose --project-directory "$dir" build --quiet
+  sed -i "s/^APEX_VERSION=.*/APEX_VERSION=$sha/" "$dir/.env"
+  docker compose --project-directory "$dir" up -d --remove-orphans --quiet-pull
+  wait_healthy apex-pocketbase
+  wait_healthy apex-web
+  status
+}
+
+exec 9>/run/apex-deploy.lock
+flock -n 9 || fail "another apex-deploy is running"
+read -r -a words <<< "${SSH_ORIGINAL_COMMAND:-status}"
+case "${words[0]:-status} ${#words[@]}" in
+  "status 1") status ;;
+  "backup 1") backup ;;
+  "logs 1") docker logs --tail 100 apex-pocketbase 2>&1 ;;
+  "deploy 2") deploy "${words[1]}" ;;
+  *) fail "usage: status | backup | logs | deploy <commit on main>" ;;
+esac
+{% endraw %}

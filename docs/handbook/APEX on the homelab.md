@@ -38,6 +38,11 @@ tags are the commit, so a new commit means a new build.
 Before an update that changes the database, take a PocketBase backup in its admin UI. Rolling back = set
 the old hash and deploy (a migration that already ran is not undone by that).
 
+**From the dev VM** (a coding agent there, no age key needed): `ssh apex-deploy deploy <full hash>` takes a
+backup, builds and starts that commit, and waits until both containers are healthy; the agent then commits the
+hash as `apex_version` here. The key can do nothing else on the apps VM: only `status`, `backup`, `logs` and
+`deploy` of a commit already on `main`. Details: `docs/homelab/how-deploys-work.md`, "APEX from the dev VM".
+
 ## Settings and secrets
 
 `.env` (from `roles/stacks/templates/apex.env.j2`): version, uid, and the mail settings

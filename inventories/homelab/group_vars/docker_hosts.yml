@@ -41,6 +41,10 @@ stacks_root: /opt/stacks
 apex_repo: git@github.com:uarslandev/apex.git
 apex_version: 8770609e5a4df85ff8c51aa96f6bedb2193df30e
 apex_uid: 10090 # unprivileged PocketBase user; owns /srv/apex/pb_data
+# Keys that may deploy APEX through /usr/local/sbin/apex-deploy (user apex-deploy, forced command):
+# the dev VM's, so a coding agent there ships a release without the age key (how-deploys-work.md).
+apex_deploy_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+6g6JBqaD9zadVgGLyYCJ2GC+ojG920IfTCPIV7LXo dev-vm apex-deploy
 # APEX mail (sign-up confirmation, password reset). Gmail SMTP with an app
 # password, the same arrangement as the alert mail below. The key is the secret
 # apex_smtp_password (make set-secret NAME=apex_smtp_password); an app password

@@ -12,7 +12,8 @@ This repo (`uarslandev/infra`, public) holds all infrastructure, as two separate
    inventory), roles (`common`, `ssh_access`, `proxmox_host`, `zfs_datasets`, `sanoid`, `node_exporter`, `docker_host`,
    `stacks`, `adguard`, `wireguard`, `wgdashboard`), `stacks/`, `terraform/proxmox/`, `terraform/cloudflare/`, `secrets/`,
    `scripts/homelab/`, `docs/homelab/`. Only run explicitly. Start with `docs/homelab/README.md`.
-   Guests: VM 110 `apps` (all stacks), VM 111 `dev` (remote dev box for coding agents, no data, no secrets),
+   Guests: VM 110 `apps` (all stacks), VM 111 `dev` (remote dev box for coding agents, no data, no secrets; one forced-command key that only
+   deploys APEX, see `docs/homelab/how-deploys-work.md`),
    LXC 120 `adguard` (LAN DNS + block lists), LXC 121 `wireguard` (VPN + WGDashboard).
 
 The two projects never share roles or vars (both have e.g. a `wireguard` role); run dev-env Ansible from `dotfiles/`.

@@ -70,6 +70,9 @@ scp dev:~/apex/build/app/outputs/bundle/release/app-release.aab ~/Downloads/
 
 - Never `ssh -A dev` (agent forwarding would hand the VM your admin key for every host).
 - No age key, no `secrets/` decryption, no `make homelab` from the dev VM.
+- One exception, on purpose: `~/.ssh/apex_deploy`, a key that can only run the APEX deploy script on the
+  apps VM (status, backup, logs, deploy a commit on `main`). Stolen, it can redeploy APEX at a commit that is
+  already on `main`, and nothing else.
 - The admin user has passwordless sudo and Docker, so it is effectively root on this VM. That is fine
   because the VM holds nothing; the protection is "nothing here to steal", not the user account.
 
