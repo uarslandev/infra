@@ -49,7 +49,8 @@ Neovim is for steering it and reviewing its diffs. Keys and the workflow: `dotfi
 The same setup runs on the [[Dev VM]], so a session there looks exactly like one on your PC.
 
 Claude Code comes with its settings, hooks and skills (role `claude`) and the superpowers plugin
-(brainstorming, writing plans, subagent-driven development). Flutter is pinned (role `flutter`) to the
+(brainstorming, writing plans, subagent-driven development). Google's Antigravity CLI comes as `agy`
+(role `agy`): installed once from Google's checked release, then it updates itself. Flutter is pinned (role `flutter`) to the
 version APEX's CI uses.
 
 New tool = new role in `dotfiles/roles/<tool>/` (install tasks + `files/`), added to `default_roles`.

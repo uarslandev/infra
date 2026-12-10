@@ -3,7 +3,7 @@ tags: [infra, homelab, dev]
 ---
 # Dev VM
 
-A virtual machine on the homelab where coding agents (Claude Code) keep working while your PC is off.
+A virtual machine on the homelab where coding agents (Claude Code, agy) keep working while your PC is off.
 You connect to it, start a task, close the laptop, and look at the result later from the PC, the
 browser or your phone.
 
@@ -13,7 +13,7 @@ browser or your phone.
 | Address | 192.168.0.87, `ssh dev` (after `make ssh-config`) |
 | Code | `terraform/proxmox/dev_vm.tf`, play "Dev VM" in `homelab.yml`, group `dev` in the inventory |
 | Installed by Ansible | `common`, `ssh_access` (your keys only), `docker_host` (Docker + Compose), `node_exporter` |
-| Installed by you | the dev environment: the dotfiles bootstrap (zsh, Neovim, herdr, Claude Code with the superpowers plugin, mise, Flutter 3.47.6, ...) |
+| Installed by you | the dev environment: the dotfiles bootstrap (zsh, Neovim, herdr, Claude Code with the superpowers plugin, agy, mise, Flutter 3.47.6, ...) |
 
 ## Why a separate VM
 
@@ -51,7 +51,7 @@ Ways back into a running session:
 
 1. `ssh dev`
 2. Run the dotfiles bootstrap (the command in `bin/dotfiles`).
-3. `claude` and log in.
+3. `claude` and log in; `agy login` for the Antigravity CLI.
 4. GitHub: `gh auth login` with a fine-grained token **limited to the project repos** (apex, kata, ...),
    not `infra`. An agent that can push to `infra` could change what later runs as root on every host.
 5. Clone the project, start herdr, and give the agent its task.

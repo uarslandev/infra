@@ -1,0 +1,7 @@
+---
+role_name: agy
+
+agy_install_path: "{{ ansible_facts['env']['HOME'] }}/.local/bin"
+# Google's release manifests, the ones the official installer (https://antigravity.google/cli/install.sh) reads:
+# per platform the latest version, its tarball URL and the tarball's SHA-512.
+agy_manifest_base: "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests"

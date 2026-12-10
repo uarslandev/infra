@@ -1,0 +1,55 @@
+---
+# What the official installer does, without its last step (`agy install`), which appends to the shell
+# profiles: the zsh and bash roles own those, and ~/.local/bin is already on PATH. glibc builds only (the
+# installer also knows musl and Termux).
+- name: "{{ role_name }} | Linux | Install | Check for agy"
+  ansible.builtin.stat:
+    path: "{{ agy_install_path }}/agy"
+  register: agy_binary
+
+- name: "{{ role_name }} | Linux | Install | Download, verify and install"
+  when: not agy_binary.stat.exists
+  block:
+    - name: "{{ role_name }} | Linux | Install | Latest release"
+      ansible.builtin.uri:
+        url: "{{ agy_manifest_base }}/linux_{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}.json"
+        return_content: true
+      register: agy_manifest
+      check_mode: false
+
+    - name: "{{ role_name }} | Linux | Install | Release facts"
+      ansible.builtin.set_fact:
+        agy_release: "{{ agy_manifest.content | from_json }}"
+
+    - name: "{{ role_name }} | Linux | Install | Staging directory"
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: agy
+      register: agy_staging
+
+    - name: "{{ role_name }} | Linux | Install | Tarball {{ agy_release.version }}, checked against the manifest"
+      ansible.builtin.get_url:
+        url: "{{ agy_release.url }}"
+        dest: "{{ agy_staging.path }}/agy.tar.gz"
+        checksum: "sha512:{{ agy_release.sha512 }}"
+        mode: "0600"
+
+    - name: "{{ role_name }} | Linux | Install | Unpack"
+      ansible.builtin.unarchive:
+        src: "{{ agy_staging.path }}/agy.tar.gz"
+        dest: "{{ agy_staging.path }}"
+        include: [antigravity]
+        remote_src: true
+
+    - name: "{{ role_name }} | Linux | Install | {{ agy_install_path }}/agy"
+      ansible.builtin.copy:
+        src: "{{ agy_staging.path }}/antigravity"
+        dest: "{{ agy_install_path }}/agy"
+        mode: "0755"
+        remote_src: true
+  always:
+    - name: "{{ role_name }} | Linux | Install | Remove the staging directory"
+      ansible.builtin.file:
+        path: "{{ agy_staging.path }}"
+        state: absent
+      when: agy_staging.path is defined

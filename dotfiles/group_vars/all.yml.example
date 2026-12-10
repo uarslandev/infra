@@ -101,6 +101,7 @@ default_roles:
   - taskfile       # Modern task runner (alternative to make)
   - tldr           # Simplified command documentation
   - opencode       # OpenCode CLI and user-level config
+  - agy            # Antigravity CLI (Google), installed once, then self-updating
   - herdr          # Terminal workspace for parallel coding agents
   - tern           # Multiplexing terminal (settings.json sync; app installed by hand)
   - flatpak        # Universal Linux package manager

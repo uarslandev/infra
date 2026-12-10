@@ -1,0 +1,11 @@
+---
+# agy updates itself in the background, so the role installs it only when it is missing.
+- name: "{{ role_name }} | Linux"
+  ansible.builtin.include_tasks: Linux.yml
+  when: ansible_facts['system'] == 'Linux'
+
+- name: "{{ role_name }} | MacOSX | Install | Antigravity CLI"
+  community.general.homebrew_cask:
+    name: antigravity-cli
+    state: present
+  when: ansible_facts['distribution'] == 'MacOSX'
