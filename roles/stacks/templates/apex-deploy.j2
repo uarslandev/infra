@@ -55,9 +55,11 @@ deploy() {
     fail "$sha is not on origin/main (push it first)"
   backup
   git -C "$src" checkout --quiet --force --detach "$sha"
+  # The image tag as apex.env.j2 writes it (apex_version[:12]), so the next apps play changes nothing.
   # Built before .env names it: a failed build leaves the running version and .env as they were.
-  APEX_VERSION=$sha docker compose --project-directory "$dir" build --quiet
-  sed -i "s/^APEX_VERSION=.*/APEX_VERSION=$sha/" "$dir/.env"
+  local tag=${sha:0:12}
+  APEX_VERSION=$tag docker compose --project-directory "$dir" build --quiet
+  sed -i "s/^APEX_VERSION=.*/APEX_VERSION=$tag/" "$dir/.env"
   docker compose --project-directory "$dir" up -d --remove-orphans --quiet-pull
   wait_healthy apex-pocketbase
   wait_healthy apex-web
