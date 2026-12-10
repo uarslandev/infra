@@ -10,7 +10,9 @@
 # Only a full commit already on origin/main is deployed. The .env (secrets) and compose.yml stay as
 # the last apps play left them; the next play renders the same APEX_VERSION once infra pins it.
 set -euo pipefail
-umask 077
+# The checkout is build input read by the unprivileged PocketBase user (apex_uid): files 0644, as the
+# apps play's git checkout leaves them. Backups get their 0700/0600 explicitly.
+umask 022
 dir={{ stacks_root }}/apex
 {% raw %}
 src=$dir/src
@@ -55,6 +57,7 @@ deploy() {
     fail "$sha is not on origin/main (push it first)"
   backup
   git -C "$src" checkout --quiet --force --detach "$sha"
+  chmod -R u+rwX,go+rX "$src" # also repairs files a checkout under umask 077 left root-only
   # The image tag as apex.env.j2 writes it (apex_version[:12]), so the next apps play changes nothing.
   # Built before .env names it: a failed build leaves the running version and .env as they were.
   local tag=${sha:0:12}
