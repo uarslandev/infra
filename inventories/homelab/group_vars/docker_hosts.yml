@@ -39,7 +39,7 @@ stacks_root: /opt/stacks
 # APEX sync server: image built on the VM from this commit of the private repo (read-only deploy key
 # apex_deploy_key in secrets/homelab.sops.yml). Upgrade = new commit here, then --tags apps.
 apex_repo: git@github.com:uarslandev/apex.git
-apex_version: 8770609e5a4df85ff8c51aa96f6bedb2193df30e
+apex_version: 4b635b52017b26023a7cad443490bc243207a9dd
 apex_uid: 10090 # unprivileged PocketBase user; owns /srv/apex/pb_data
 # Keys that may deploy APEX through /usr/local/sbin/apex-deploy (user apex-deploy, forced command):
 # the dev VM's, so a coding agent there ships a release without the age key (how-deploys-work.md).
