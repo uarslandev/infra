@@ -5,7 +5,7 @@ tags: [infra, homelab, cloudflare, network]
 
 Back to [[Home]]. The domain's DNS is at Cloudflare, and Cloudflare is the only door from the internet.
 
-## Three uses
+## Four uses
 
 1. **Public access through the Cloudflare Tunnel.** The `cloudflared` stack on the apps VM opens an
    *outgoing* connection to Cloudflare. Visitors connect to Cloudflare, which passes their requests down
@@ -16,6 +16,9 @@ Back to [[Home]]. The domain's DNS is at Cloudflare, and Cloudflare is the only 
    (orange cloud).
 3. **Certificates for LAN names**: Traefik proves domain ownership for `*.home.<domain>` with a DNS record
    it writes at Cloudflare → [[Networking#Traefik]].
+4. **WireGuard DDNS**: a DNS-only (grey cloud) `A` record `vpn.<domain>` updated every 5 minutes by
+   `wireguard-ddns.timer` on the WireGuard LXC (using `cloudflare_dns_api_token`). Managed by that updater
+   rather than Terraform so dynamic IP changes don't cause Terraform drift.
 
 ```
 Visitor ──https──► Cloudflare ──tunnel (outgoing from home)──► cloudflared ──http──► 127.0.0.1:<port>
@@ -28,7 +31,7 @@ Visitor ──https──► Cloudflare ──tunnel (outgoing from home)──�
 | --- | --- | --- |
 | `cloudflared_tunnel_token` | the `cloudflared` container | run this one tunnel (also carries the account and tunnel IDs) |
 | `cloudflare_terraform_api_token` | `make cf-plan` / `cf-apply` | edit the tunnel's routes, edit DNS in this one zone |
-| `cloudflare_dns_api_token` | Traefik | edit DNS (certificate challenge) |
+| `cloudflare_dns_api_token` | Traefik, WireGuard LXC | edit DNS (certificate challenge + `vpn.<domain>` DDNS) |
 
 ## Where the routes are: `terraform/cloudflare/tunnel.tf`
 

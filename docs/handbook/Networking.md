@@ -64,9 +64,10 @@ immich_server container
   password is the secret `wgdashboard_admin_password` (a change made in the web UI is reset on the next
   run); two-factor can be turned on in the UI. Peers added there are not in SOPS.
 - Its network is in `homelab_admin_networks`, so `lan-only` lets it through.
-- **From outside**: the router forwards UDP 51820 to the LXC (192.168.0.93). New peers get the home's
-  public IPv4 as endpoint, looked up on each `make homelab TAGS=wireguard` run. The IP is dynamic: after
-  a router reconnect or a move, re-run that and update the `Endpoint` line on each device.
+- **From outside**: the router forwards UDP 51820 to the LXC (192.168.0.93). Peers connect to the
+  DNS-only Cloudflare `A` record `vpn.<domain>` (`wgdashboard_remote_endpoint`), kept up to date with the
+  home's current public IPv4 every 5 minutes by `wireguard-ddns.timer` on the LXC (using `1.1.1.1/cdn-cgi/trace`
+  and `cloudflare_dns_api_token`). ISP IP rotations no longer require updating devices.
 - Quirk: Ubuntu's AppArmor profile for `wg-quick` breaks inside an unprivileged LXC; the role disables
   just that profile there.
 - New device: [[Runbooks#New device]].

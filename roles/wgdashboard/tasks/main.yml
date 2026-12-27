@@ -73,7 +73,7 @@
 
 - name: WGDashboard | The home's public IPv4, for new peers' endpoint
   ansible.builtin.uri:
-    url: https://cloudflare.com/cdn-cgi/trace
+    url: https://1.1.1.1/cdn-cgi/trace
     return_content: true
   register: wgdashboard_trace
   check_mode: false # a read-only lookup

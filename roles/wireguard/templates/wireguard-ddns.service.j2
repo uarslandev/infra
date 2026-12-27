@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Update Cloudflare DNS A record for WireGuard endpoint
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/wireguard/cloudflare-ddns.env
+ExecStart=/usr/bin/python3 /usr/local/sbin/wireguard-cloudflare-ddns

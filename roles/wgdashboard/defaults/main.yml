@@ -15,8 +15,8 @@ wgdashboard_allowed_source: "{{ homelab_apps_ip }}"
 # next run, so change it in SOPS. Two-factor (TOTP) can be turned on in the web UI and is kept.
 wgdashboard_username: admin
 # What new peers get (each can be changed per peer): AdGuard as DNS (the *.home names, ad blocking) and
-# the whole internet through home. The endpoint is the home's public IPv4, looked up on every run, unless
-# set here (e.g. to a DNS name).
+# the whole internet through home. The endpoint defaults to the DDNS hostname maintained by the wireguard
+# role; set to "" to fall back to looking up the home's public IPv4 on each run.
 wgdashboard_peer_dns: 192.168.0.162
 wgdashboard_peer_allowed_ips: 0.0.0.0/0
-wgdashboard_remote_endpoint: ""
+wgdashboard_remote_endpoint: "vpn.{{ homelab_public_domain }}"

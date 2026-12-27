@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Periodically sync WireGuard DDNS A record on Cloudflare
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec={{ wireguard_ddns_interval }}
+RandomizedDelaySec=30s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

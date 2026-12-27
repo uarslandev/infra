@@ -1,0 +1,10 @@
+---
+# Cloudflare DDNS for the WireGuard endpoint: keeps a DNS-only (proxied: false) A record pointed at
+# the home's current public IPv4 so devices don't break when the ISP rotates it.
+# Reuses cloudflare_dns_api_token from SOPS (Zone:Read + DNS:Edit) and homelab_public_domain.
+wireguard_ddns_enabled: true
+wireguard_ddns_zone: "{{ homelab_public_domain }}"
+wireguard_ddns_record: "vpn.{{ homelab_public_domain }}"
+wireguard_ddns_ttl: 300
+wireguard_ddns_interval: 5min
+wireguard_ddns_state_dir: /var/lib/wireguard-ddns

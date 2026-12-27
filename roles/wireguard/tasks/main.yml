@@ -49,3 +49,63 @@
     name: wg-quick@wg0
     enabled: true
     state: started
+
+- name: WireGuard | DDNS state directory
+  ansible.builtin.file:
+    path: "{{ wireguard_ddns_state_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  when: wireguard_ddns_enabled
+
+- name: WireGuard | Cloudflare DDNS updater script
+  ansible.builtin.copy:
+    src: cloudflare-ddns.py
+    dest: /usr/local/sbin/wireguard-cloudflare-ddns
+    owner: root
+    group: root
+    mode: "0750"
+  when: wireguard_ddns_enabled
+
+- name: WireGuard | Cloudflare DDNS environment (token from SOPS)
+  ansible.builtin.template:
+    src: cloudflare-ddns.env.j2
+    dest: /etc/wireguard/cloudflare-ddns.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: wireguard_ddns_enabled
+
+- name: WireGuard | Cloudflare DDNS systemd unit and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - wireguard-ddns.service
+    - wireguard-ddns.timer
+  when: wireguard_ddns_enabled
+
+- name: WireGuard | Enable Cloudflare DDNS timer
+  ansible.builtin.systemd_service:
+    name: wireguard-ddns.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: wireguard_ddns_enabled
+
+- name: WireGuard | Sync Cloudflare DDNS A record now
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - /usr/local/sbin/wireguard-cloudflare-ddns
+      - --env-file
+      - /etc/wireguard/cloudflare-ddns.env
+      - --force
+  register: wireguard_ddns_sync
+  changed_when: wireguard_ddns_sync.stdout.strip() == 'updated'
+  when: wireguard_ddns_enabled and not ansible_check_mode
