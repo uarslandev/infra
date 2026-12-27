@@ -40,9 +40,9 @@ containers = {
   adguard = {
     vm_id     = 120
     ip        = "192.168.0.162"
-    cores     = 1
-    memory_mb = 1024 # 512 was OOM-killed reloading filters after downtime
-    disk_gb   = 4
+    cores     = 2
+    memory_mb = 2048 # 512/1024 wedged or OOM-killed reloading 23 blocklists
+    disk_gb   = 8
   }
   wireguard = {
     vm_id     = 121

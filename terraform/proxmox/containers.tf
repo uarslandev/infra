@@ -27,7 +27,7 @@ resource "proxmox_virtual_environment_container" "lxc" {
 
   memory {
     dedicated = each.value.memory_mb
-    swap      = 0
+    swap      = 512
   }
 
   disk {
