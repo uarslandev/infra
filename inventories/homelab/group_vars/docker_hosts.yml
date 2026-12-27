@@ -22,6 +22,7 @@ stacks_enabled:
   - immich
   - nextcloud
   - jellyfin
+  - media
   - syncthing
   - monitoring
   - apex
@@ -35,6 +36,9 @@ stacks_absent:
   - teamspeak
 
 stacks_root: /opt/stacks
+
+# Pinned yt-dlp version for scheduled YouTube Music & SoundCloud playlist caching (stacks/media).
+media_ytdlp_version: "2026.12.12"
 
 # APEX sync server: image built on the VM from this commit of the private repo (read-only deploy key
 # apex_deploy_key in secrets/homelab.sops.yml). Upgrade = new commit here, then --tags apps.

@@ -1,0 +1,9 @@
+# YouTube Music & SoundCloud playlists to cache into Jellyfin (/srv/jellyfin/media/music/playlists).
+# Add one playlist URL per line, or "Folder Name | https://..." to pick the folder/playlist name.
+# For private/liked playlists, export Netscape-format cookies to /srv/appdata/playlist-sync/cookies.txt (chmod 600).
+# Trigger a sync immediately: sudo systemctl start playlist-sync
+#
+# Examples:
+#   Liked YT Music | https://music.youtube.com/playlist?list=LM
+#   SoundCloud Likes | https://soundcloud.com/<username>/likes
+#   https://music.youtube.com/playlist?list=PL...

@@ -1,0 +1,83 @@
+---
+# Media stack directories (same ZFS dataset /srv/jellyfin for downloads + media = instant hardlinks)
+# and the scheduled yt-dlp playlist sync for YouTube Music & SoundCloud.
+- name: Stacks | Media | App config directories
+  ansible.builtin.file:
+    path: "/srv/appdata/{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0755"
+  loop:
+    - qbittorrent
+    - prowlarr
+    - radarr
+    - lidarr
+    - seerr
+    - playlist-sync
+
+- name: Stacks | Media | Downloads and library directories on tank/jellyfin
+  ansible.builtin.file:
+    path: "/srv/jellyfin/{{ item }}"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0755"
+  loop:
+    - downloads
+    - media
+    - media/movies
+    - media/music
+    - media/music/playlists
+
+- name: Stacks | Media | Packages for yt-dlp playlist sync
+  ansible.builtin.apt:
+    name:
+      - ffmpeg
+      - nodejs
+      - python3-venv
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Stacks | Media | Pinned yt-dlp in virtualenv
+  ansible.builtin.pip:
+    name:
+      - "yt-dlp=={{ media_ytdlp_version }}"
+    virtualenv: /opt/playlist-sync/venv
+    virtualenv_command: python3 -m venv
+
+- name: Stacks | Media | Playlist sync script
+  ansible.builtin.copy:
+    src: playlist-sync.py
+    dest: /usr/local/sbin/playlist-sync
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Stacks | Media | Seed playlists.txt (first run only)
+  ansible.builtin.copy:
+    src: playlists.txt
+    dest: /srv/appdata/playlist-sync/playlists.txt
+    owner: "1000"
+    group: "1000"
+    mode: "0644"
+    force: false
+
+- name: Stacks | Media | Playlist sync systemd unit and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - playlist-sync.service
+    - playlist-sync.timer
+
+- name: Stacks | Media | Enable playlist sync timer
+  ansible.builtin.systemd_service:
+    name: playlist-sync.timer
+    enabled: true
+    state: started
+    daemon_reload: true

@@ -29,9 +29,9 @@
       "groupName": "nextcloud"
     },
     {
-      "description": "linuxserver.io tags look like v2.1.3-ls227.",
+      "description": "linuxserver.io tags look like v2.1.3-ls227, 7.1.2.11103-ls332, or 5.3.1_v2.1.3-ls495.",
       "matchPackageNames": ["lscr.io/linuxserver/**"],
-      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-ls(?<build>\\d+)$"
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.\\d+|_v[\\d.]+)?-ls(?<build>\\d+)$"
     },
     {
       "matchManagers": ["terraform"],

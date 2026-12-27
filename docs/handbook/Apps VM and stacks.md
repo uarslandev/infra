@@ -48,6 +48,7 @@ the LAN without HTTPS) and creates the shared Docker network `proxy` that Traefi
 | `immich` | photos (server, machine learning, Valkey, Postgres with vector search) | `photos` | `tank/immich` |
 | `nextcloud` | files (app, MariaDB, Redis, cron container) | `cloud` | `tank/nextcloud` |
 | `jellyfin` | media server, CPU transcoding | `media` | `tank/jellyfin` |
+| `media` | Radarr (movies), Lidarr (music), Prowlarr (indexers), qBittorrent, Seerr (phone requests) + `playlist-sync.timer` (yt-dlp YouTube Music & SoundCloud caching) | `radarr`, `lidarr`, `prowlarr`, `qbit`, `requests` | `tank/appdata`, `tank/jellyfin` |
 | `syncthing` | file sync | `syncthing` | `tank/syncthing` |
 | `monitoring` | Prometheus, Alertmanager, Grafana, cAdvisor, blackbox, Proxmox exporter | `grafana` | `tank/appdata` → [[Monitoring and alerts]] |
 | `apex` | APEX sync server (PocketBase) + the APEX website/PWA, built from your own repo | `apex`, `apex-web` | `tank/apex` → [[APEX on the homelab]] |

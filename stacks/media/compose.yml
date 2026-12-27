@@ -1,0 +1,105 @@
+# Media automation stack: Radarr (movies), Lidarr (music), Prowlarr (indexers), qBittorrent (downloads),
+# and Seerr (mobile-friendly requests for Jellyfin).
+# All services mount /srv/jellyfin at /data so downloads and media share one ZFS dataset for instant hardlinks.
+# Web UIs are LAN/VPN only via Traefik (lan-only@file); never routed through Cloudflare Tunnel.
+name: media
+
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495
+    container_name: qbittorrent
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.qbit.rule: Host(`qbit.${LOCAL_DOMAIN}`)
+      traefik.http.services.qbit.loadbalancer.server.port: "8080"
+      traefik.http.routers.qbit.middlewares: lan-only@file
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+      WEBUI_PORT: "8080"
+    volumes:
+      - /srv/appdata/qbittorrent:/config
+      - /srv/jellyfin:/data
+    ports:
+      - "6881:6881/tcp"
+      - "6881:6881/udp"
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174
+    container_name: prowlarr
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.prowlarr.rule: Host(`prowlarr.${LOCAL_DOMAIN}`)
+      traefik.http.services.prowlarr.loadbalancer.server.port: "9696"
+      traefik.http.routers.prowlarr.middlewares: lan-only@file
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+    volumes:
+      - /srv/appdata/prowlarr:/config
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:7.1.2.11103-ls332
+    container_name: radarr
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.radarr.rule: Host(`radarr.${LOCAL_DOMAIN}`)
+      traefik.http.services.radarr.loadbalancer.server.port: "7878"
+      traefik.http.routers.radarr.middlewares: lan-only@file
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+    volumes:
+      - /srv/appdata/radarr:/config
+      - /srv/jellyfin:/data
+    restart: unless-stopped
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls54
+    container_name: lidarr
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.lidarr.rule: Host(`lidarr.${LOCAL_DOMAIN}`)
+      traefik.http.services.lidarr.loadbalancer.server.port: "8686"
+      traefik.http.routers.lidarr.middlewares: lan-only@file
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ}
+    volumes:
+      - /srv/appdata/lidarr:/config
+      - /srv/jellyfin:/data
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    user: "1000:1000"
+    networks: [default, proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.requests.rule: Host(`requests.${LOCAL_DOMAIN}`)
+      traefik.http.services.requests.loadbalancer.server.port: "5055"
+      traefik.http.routers.requests.middlewares: lan-only@file
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: info
+    volumes:
+      - /srv/appdata/seerr:/app/config
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  default:
+  proxy:
+    external: true

@@ -27,15 +27,18 @@ Proxmox VE (boot SSD: OS only)
   routes added in the dashboard disappear on the next apply. Public routes: `apex-api.<domain>`, paths `^/api/`
   (APEX sync API; superuser sign-in is blocked there too), and `apex.<domain>` (APEX website + PWA, static files).
   Admin UIs are never routed through it.
-- **LAN names**: `https://<name>.home.<domain>` (photos, cloud, media, grafana, syncthing, proxmox, adguard, traefik, vpn).
+- **LAN names**: `https://<name>.home.<domain>` (photos, cloud, media, qbit, prowlarr, radarr, lidarr,
+  requests, grafana, syncthing, proxmox, adguard, traefik, vpn).
   AdGuard resolves `*.home.<domain>` to the apps VM (rewrites managed in `inventories/homelab/group_vars/adguard.yml`);
   Traefik terminates TLS with a Let's Encrypt wildcard cert (DNS-01 via Cloudflare) and routes by Docker labels.
   Admin UIs are LAN/VPN only (`lan-only` middleware). Old `*.home` names redirect to the new ones.
 - **Admin access from outside**: WireGuard. Its devices (peers) are managed in WGDashboard at
   `https://vpn.home.<domain>` (role `wgdashboard`; its port only accepts Traefik).
-  The router forwards UDP 51820 to the WireGuard LXC (192.168.0.93). New peers get the home's public IPv4 as
-  endpoint, looked up on every `--tags wireguard` run. After the IP changes (e.g. a move), re-run it and update
-  the endpoint on each device. A DNS name instead: SOPS `wgdashboard_remote_endpoint`.
+  The router forwards UDP 51820 to the WireGuard LXC (192.168.0.93). Peers use the DNS-only Cloudflare
+  `A` record `vpn.<domain>` as their endpoint (`wgdashboard_remote_endpoint`). A systemd timer on the
+  WireGuard LXC (`wireguard-ddns.timer`, every 5 min, using `cloudflare_dns_api_token`) keeps that record
+  pointed at the home's current public IPv4 (via `1.1.1.1/cdn-cgi/trace`), so ISP IP rotations need no
+  manual device updates.
 - **Monitoring**: Prometheus + Alertmanager + Grafana (`stacks/monitoring`, Grafana on port 3000 of the apps VM,
   user `admin`, password: `sops decrypt --extract '["grafana_admin_password"]' secrets/homelab.sops.yml`).
   Every host runs `prometheus-node-exporter` (ZFS + SMART on the Proxmox host); HTTP/DNS checks via blackbox;

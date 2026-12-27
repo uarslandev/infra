@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Sync YouTube Music and SoundCloud playlists into Jellyfin via yt-dlp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ target_user }}
+Group={{ target_user }}
+ExecStart=/usr/bin/python3 /usr/local/sbin/playlist-sync
