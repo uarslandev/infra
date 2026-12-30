@@ -8,8 +8,11 @@ name: apex
 
 services:
   pocketbase:
-    build: ./src/server
-    image: apex-pocketbase:${APEX_VERSION}
+    build:
+      context: ./src/server
+      args:
+        TARGETARCH: ${APEX_TARGETARCH}
+    image: apex-pocketbase:${APEX_VERSION}-${APEX_TARGETARCH}
     pull_policy: never # local image only, built from ./src
     container_name: apex-pocketbase
     user: "${APEX_UID}:${APEX_UID}"
