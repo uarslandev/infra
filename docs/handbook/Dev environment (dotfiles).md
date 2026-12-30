@@ -24,15 +24,13 @@ That is also why your homelab clone in WSL is `~/.infra`.
 ## How it is built
 
 - `dotfiles/main.yml` runs on `localhost`. Its **pre_tasks** work out the environment: the distribution
-  (CachyOS counts as Arch), WSL or not, the real user, whether sudo works, whether 1Password is there.
-- **One role per tool**: 91 of them in `dotfiles/roles/` (zsh, neovim, git, tmux, docker, terraform,
+  (CachyOS counts as Arch), WSL or not, the real user, and whether sudo works.
+- **One role per tool**: roles live in `dotfiles/roles/` (zsh, neovim, git, tmux, docker, terraform,
   obsidian, …). Each role's `tasks/main.yml` looks for `tasks/<Distribution>.yml` and runs it if it
   exists, so the same playbook works everywhere and skips what does not apply. The tool's config files
   sit next to it in `roles/<tool>/files/`.
 - **Which roles run**: `default_roles` in `dotfiles/group_vars/all.yml`, minus `exclude_roles` (and per
-  distribution). Your git name/email are there too.
-- **Secrets** (optional): the `1password` role is off by default in `dotfiles/group_vars/all.yml`. If
-  enabled, secret-backed roles read `op://…` references using `no_log`; otherwise they fall back cleanly.
+  distribution). Your git name/email are there too. Never commit plaintext secrets to the repo.
 
 ## Daily use
 

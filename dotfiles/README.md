@@ -18,7 +18,6 @@ the current distribution, so the same playbook works everywhere.
 - [Quick Start](#quick-start)
 - [How It Works](#how-it-works)
 - [Configuration](#configuration)
-- [1Password Integration](#1password-integration)
 - [Usage](#usage)
 - [Adding a Role](#adding-a-role)
 
@@ -52,8 +51,7 @@ dotfiles
 
 **Next steps:**
 - Copy `group_vars/all.yml.example` to `group_vars/all.yml` if a local config does not exist yet
-- Set your name in `git_user_name`
-- Set up [1Password integration](#1password-integration) for secret-backed roles
+- Set your name and email in `git_user_name` and `git_user_email`
 - Run `./bin/dotfiles` anytime to apply your environment
 
 ## How It Works
@@ -91,9 +89,8 @@ running, or pass `--ask-become-pass`, if you don't use passwordless sudo.
 ## Configuration
 
 Machine-specific configuration lives in `group_vars/all.yml` and travels with
-the repo. It contains only role selection and `op://` secret references —
-never plaintext secrets. Start from the checked-in example if you want a
-fresh config:
+the repo — never put plaintext secrets there. Start from the checked-in example
+if you want a fresh config:
 
 ```bash
 cp group_vars/all.yml.example group_vars/all.yml
@@ -102,50 +99,9 @@ nvim group_vars/all.yml
 
 Key settings:
 - `default_roles`: roles that run when you execute `dotfiles`
-- `git_user_name`: name used by git and other developer tooling
+- `git_user_name` / `git_user_email`: identity used by git and jj
 - `keyboard`: Linux keyboard model/layout/options (localectl on Arch/Fedora)
 - role-specific variables such as `go.packages`
-
-## 1Password Integration
-
-1Password backs all secrets. Nothing hard-fails when the CLI is missing or
-locked — affected roles skip secret sync and tell you how to retry. The
-default account is `my.1password.com` (`op_account`).
-
-Secret references use the CLI format `op://VaultName/ItemName/Field`. Never
-put plaintext secrets in this repo.
-
-#### Git identity and SSH signing
-
-```yaml
-op:
-  git:
-    user:
-      email: "op://Personal/GitHub/email"
-    allowed_signers: "op://Personal/GitHub SSH/allowed_signers"
-```
-
-`op.git.allowed_signers` should point to a field whose value is one or more
-lines in git's SSH allowed signers format:
-
-```text
-you@example.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA...
-```
-
-#### SSH keys
-
-The ssh role deploys every key listed under `op.ssh.github` groups:
-
-```yaml
-op:
-  ssh:
-    github:
-      personal:
-        - name: id_ed25519
-          vault_path: "op://Personal/GitHub SSH"
-```
-
-Each vault item must expose `private_key` and `public_key` fields.
 
 ## Usage
 

@@ -30,8 +30,7 @@ arch_pacman_upgrade_extra_args: "--disable-download-timeout"
 default_roles:
   # === Core (Recommended) ===
   - system         # Essential system configuration (upgrades, sudo, keyboard, paru)
-  - 1password      # 1Password CLI; installed early so secret-backed roles can read the vault
-  - fonts          # Developer-friendly fonts (Nerd Fonts, optional vault font)
+  - fonts          # Developer-friendly fonts (Nerd Fonts)
 
   # === Development Core ===
   - git            # Version control system
@@ -93,7 +92,7 @@ default_roles:
   - spotify        # Music streaming
 
   # === Remote & Network ===
-  - ssh            # SSH client config and 1Password key deployment
+  - ssh            # SSH client config
   - sshfs          # Mount remote filesystems via SSH
   - tmate          # Terminal sharing for pair programming
 
@@ -101,6 +100,7 @@ default_roles:
   - taskfile       # Modern task runner (alternative to make)
   - tldr           # Simplified command documentation
   - opencode       # OpenCode CLI and user-level config
+  - claude         # Claude Code CLI and user-level config
   - agy            # Antigravity CLI (Google), installed once, then self-updating
   - herdr          # Terminal workspace for parallel coding agents
   - tern           # Multiplexing terminal (settings.json sync; app installed by hand)
@@ -125,33 +125,13 @@ default_roles:
   - superwhisper   # Voice dictation for macOS
   - borders        # Window borders for macOS
 
-  # === Available but off by default (uncomment to enable) ===
-  # - awesomewm     # X11 window manager - installs a full desktop stack (Ubuntu task file only)
-  # - alacritty     # Cross-platform GPU-accelerated terminal
-  # - claude        # Claude Code CLI and user-level config
-  # - codex         # Codex CLI and user-level agent config
-  # - goreleaser    # Go application release automation
-  # - just          # Command runner (modern alternative to make)
-  # - kwctl         # Kubernetes policy engine management
-  # - nomad         # HashiCorp Nomad (alternative to Kubernetes)
-  # - pwsh          # PowerShell for cross-platform scripting
-  # - ruby          # Ruby programming language
-  # - sesh          # Tmux session manager
-  # - tshark        # Command-line network protocol analyzer
-  # - wireguard     # Modern VPN solution
-  # - aws           # Amazon Web Services CLI
-  # - azure         # Microsoft Azure CLI
-
 # --------------------------------------------------------------------
 # USER CONFIGURATION
 # --------------------------------------------------------------------
 
-# REQUIRED: Your name for git commits and configurations
-# This will be used for git config user.name
+# REQUIRED: Your name and email for git commits and configurations
 git_user_name: "Your Full Name"
-
-# 1Password CLI account used by pre_tasks and secret-bearing roles.
-# op_account: my.1password.com
+git_user_email: "you@users.noreply.github.com"
 
 # Optional keyboard layout for Linux system paths (localectl on Arch/Fedora).
 #
@@ -160,45 +140,6 @@ git_user_name: "Your Full Name"
 #   layout: us
 #   options:
 #     - caps:none
-
-# --------------------------------------------------------------------
-# 1PASSWORD INTEGRATION (Optional but Recommended)
-# --------------------------------------------------------------------
-# Securely manage secrets using 1Password CLI instead of storing them
-# in plain text. Requires 1Password CLI to be installed and
-# authenticated. Everything fails soft when 1Password is missing or
-# locked: affected roles skip secret sync and tell you how to retry.
-
-# op:
-#   git:
-#     user:
-#       # Your git email stored in 1Password
-#       # Format: "op://VaultName/ItemName/FieldName"
-#       email: "op://Personal/GitHub/email"
-#
-#     # SSH allowed signers for git commit verification
-#     allowed_signers: "op://Personal/GitHub SSH/allowed_signers"
-#
-#   ssh:
-#     github:
-#       # Personal GitHub SSH keys
-#       personal:
-#         - name: id_ed25519              # Key name (creates ~/.ssh/id_ed25519)
-#           vault_path: "op://Personal/GitHub SSH"
-#
-#       # Work GitHub SSH keys (if you have multiple accounts)
-#       # work:
-#       #   - name: work_key
-#       #     vault_path: "op://Work/GitHub SSH"
-#
-#   fonts:
-#     # Paid font installed from your vault (see roles/fonts/README.md)
-#     berkeley_mono:
-#       vault: "Private"
-#       item: "BerkeleyMono Fonts"
-#       files:
-#         - field: BerkeleyMonoNerdFont-Regular
-#           filename: BerkeleyMonoNerdFont-Regular.otf
 
 # --------------------------------------------------------------------
 # LANGUAGE-SPECIFIC CONFIGURATIONS
@@ -237,9 +178,8 @@ go:
 # Common issues:
 #
 # 1. "Role not found" - Check spelling in default_roles list
-# 2. "1Password authentication failed" - Run: op signin
-# 3. "Permission denied" - Cache sudo with `sudo -v` or run with --ask-become-pass
-# 4. "Ansible not found" - The bootstrap script should install it
+# 2. "Permission denied" - Cache sudo with `sudo -v` or run with --ask-become-pass
+# 3. "Ansible not found" - The bootstrap script should install it
 #
 # For detailed troubleshooting: docs/TROUBLESHOOTING.md
 

@@ -79,6 +79,7 @@ default_roles:
   - taskfile
   - tldr
   - opencode
+  - claude  # Claude Code CLI + settings, hooks, skills, superpowers plugin
   - agy  # Antigravity CLI (Google), next to Claude Code
   - herdr
   - tern
@@ -100,36 +101,13 @@ default_roles:
   - superwhisper
   - borders
 
-  # === Available but off by default (uncomment to enable) ===
-  # - 1password   # 1Password desktop + CLI (x86_64 desktop; opt-in if you use 1Password)
-  # - awesomewm   # installs a full desktop stack - Ubuntu task file only
-  # - alacritty
-  # - claude
-  # - codex
-  # - goreleaser
-  # - just
-  # - kwctl
-  # - nomad
-  # - pwsh
-  # - ruby
-  # - sesh
-  # - tshark
-  # - wireguard
-  # - aws
-  # - azure
-
 # --------------------------------------------------------------------
 # USER CONFIGURATION
 # --------------------------------------------------------------------
 
 # REQUIRED: Your name for git commits and configurations
 git_user_name: "Umut Arslan"
-# GitHub noreply address, so commits work without 1Password; the git role uses the vault's email instead
-# when 1Password is unlocked (op.git.user.email).
 git_user_email: "89416489+uarslandev@users.noreply.github.com"
-
-# 1Password CLI account used by pre_tasks and secret-bearing roles.
-# op_account: my.1password.com
 
 # Optional keyboard layout for Linux system paths (localectl on Arch/Fedora).
 # keyboard:
@@ -137,40 +115,6 @@ git_user_email: "89416489+uarslandev@users.noreply.github.com"
 #   layout: us
 #   options:
 #     - caps:none
-
-# --------------------------------------------------------------------
-# 1PASSWORD INTEGRATION
-# --------------------------------------------------------------------
-# Secret references use the 1Password CLI format "op://VaultName/ItemName/Field".
-# Everything fails soft when 1Password is missing or locked: affected roles
-# skip secret sync and tell you how to retry. Never put plaintext secrets here.
-
-op:
-  git:
-    user:
-      email: "op://Personal/GitHub/email"
-    # SSH allowed signers for commit verification:
-    # <email> namespaces="git" <algo> <public key>
-    allowed_signers: "op://Personal/GitHub SSH/allowed_signers"
-  ssh:
-    github:
-      personal:
-        - name: id_ed25519
-          vault_path: "op://Personal/GitHub SSH"
-  # Optional: paid font installed from your vault (see roles/fonts/README.md)
-  # fonts:
-  #   berkeley_mono:
-  #     vault: "Private"
-  #     item: "BerkeleyMono Fonts"
-  #     files:
-  #       - field: BerkeleyMonoNerdFont-Regular
-  #         filename: BerkeleyMonoNerdFont-Regular.otf
-  #       - field: BerkeleyMonoNerdFont-Italic
-  #         filename: BerkeleyMonoNerdFont-Italic.otf
-  #       - field: BerkeleyMonoNerdFont-Bold
-  #         filename: BerkeleyMonoNerdFont-Bold.otf
-  #       - field: BerkeleyMonoNerdFont-BoldItalic
-  #         filename: BerkeleyMonoNerdFont-BoldItalic.otf
 
 # --------------------------------------------------------------------
 # LANGUAGE / TOOL CONFIG
