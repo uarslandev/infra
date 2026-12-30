@@ -7,7 +7,7 @@
   ansible.builtin.apt:
     name: >-
       {{
-        ['ca-certificates', 'curl', 'unattended-upgrades']
+        ['ca-certificates', 'curl', 'git', 'python3-debian', 'unattended-upgrades']
         + (['qemu-guest-agent'] if docker_host_virtiofs_mounts | default({}) | length > 0 else [])
       }}
     state: present
