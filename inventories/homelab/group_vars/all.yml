@@ -60,3 +60,36 @@ homelab_blocklists:
 homelab_admin_networks:
   - 192.168.0.0/24
   - 10.0.0.0/24
+
+# Shared stack paths & public app pins (used by both the local apps VM and the Oracle Cloud VM).
+stacks_root: /opt/stacks
+
+# APEX sync server: image built on the host from this commit of the private repo (read-only deploy key
+# apex_deploy_key in secrets/homelab.sops.yml).
+apex_repo: git@github.com:uarslandev/apex.git
+apex_version: 85973fb39c60b2618065ec06d23179f13e556304
+apex_uid: 10090 # unprivileged PocketBase user; owns /srv/apex/pb_data
+# Keys that may deploy APEX through /usr/local/sbin/apex-deploy (user apex-deploy, forced command):
+# the dev VM's, so a coding agent there ships a release without the age key (how-deploys-work.md).
+apex_deploy_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+6g6JBqaD9zadVgGLyYCJ2GC+ojG920IfTCPIV7LXo dev-vm apex-deploy
+# APEX mail (sign-up confirmation, password reset). Gmail SMTP with an app password.
+apex_smtp_host: "{{ 'smtp.gmail.com' if apex_smtp_password is defined else '' }}"
+apex_smtp_port: 587
+apex_mail_from: "{{ apex_smtp_username }}"
+apex_app_url: "https://apex.{{ homelab_public_domain }}"
+# From https://api.github.com/meta (ssh_keys); pinned so the clone never trusts an unknown host key.
+apex_github_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+
+# Portfolio: the personal site (served at the zone root), static Astro site, built from the private repo.
+portfolio_repo: git@github.com:uarslandev/portfolio.git
+portfolio_version: 130db86d3fecf93f1e2fb326645c186d13eed958
+portfolio_uid: 10091 # unprivileged user that runs Caddy in the container
+portfolio_github_host_key: "{{ apex_github_host_key }}"
+
+# FORGE: full-stack training app (Postgres + Fastify + nginx/PWA), built from the private repo.
+forge_repo: git@github.com:uarslandev/forge.git
+forge_version: 54d064c6277c63ef5871810cc92028dc1a3e4135
+forge_uid: 10092 # reserved for the stack; the web/api run as the image defaults
+forge_postgres_uid: 70 # postgres:16-alpine runs the server as uid 70; owns /srv/forge/db
+forge_github_host_key: "{{ apex_github_host_key }}"

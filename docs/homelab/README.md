@@ -64,7 +64,9 @@ Run from WSL/Linux in the repo root (needs `~/.config/sops/age/keys.txt`):
 ```bash
 make tf-plan && make tf-apply   # VMs / LXCs
 make homelab-check              # Ansible dry run
-make homelab                    # apply everything
+make homelab                    # apply everything (local Proxmox homelab)
+make cloud-check                # Ansible dry run (Oracle Cloud VM "batcave")
+make cloud                      # apply public stacks + encrypted Google Drive backup on batcave
 ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventories/homelab homelab.yml --tags apps   # only the apps VM
 make homelab-lint               # before committing
 make urls                       # every web address (LAN/VPN and public), e.g. for bookmarks

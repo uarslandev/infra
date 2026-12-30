@@ -1,0 +1,21 @@
+---
+# ==============================================================================
+# Oracle Cloud Always-Free VM playbook (public stacks 24/7 + encrypted backups)
+#   make cloud              # or:
+#   ANSIBLE_CONFIG=ansible.cfg ansible-playbook -i inventories/homelab cloud.yml
+# Requires "Host batcave" in your local ~/.ssh/config (public IP never committed).
+# ==============================================================================
+
+- name: Oracle Cloud apps VM (batcave)
+  hosts: cloud
+  tags: [cloud]
+  pre_tasks:
+    - name: Load SOPS secrets
+      community.sops.load_vars:
+        file: "{{ homelab_secrets_file }}"
+      tags: [always]
+  roles:
+    - ssh_access
+    - docker_host
+    - stacks
+    - cloud_backup

@@ -1,0 +1,13 @@
+---
+# Daily encrypted offsite backup of APEX (PocketBase SQLite + uploads) and FORGE (Postgres)
+# to Google Drive via restic + rclone.
+# Setup once on the cloud VM:
+#   1. On admin PC: make secret NAME=cloud_backup_restic_password
+#   2. On batcave:  sudo rclone config  (create a Google Drive remote named "gdrive")
+#   3. Run:         make cloud
+cloud_backup_rclone_remote: gdrive
+cloud_backup_rclone_path: homelab-backups/batcave
+cloud_backup_calendar: "*-*-* 03:15:00"
+cloud_backup_keep_daily: 7
+cloud_backup_keep_weekly: 4
+cloud_backup_keep_monthly: 6

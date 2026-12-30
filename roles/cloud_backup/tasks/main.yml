@@ -1,0 +1,58 @@
+---
+- name: Cloud backup | Packages (restic, rclone, sqlite3)
+  ansible.builtin.apt:
+    name:
+      - restic
+      - rclone
+      - sqlite3
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Cloud backup | Directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  loop:
+    - /etc/cloud-backup
+    - /var/backups
+
+- name: Cloud backup | Script
+  ansible.builtin.copy:
+    src: cloud-backup.sh
+    dest: /usr/local/sbin/cloud-backup
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Cloud backup | Restic environment (password from SOPS)
+  ansible.builtin.template:
+    src: restic.env.j2
+    dest: /etc/cloud-backup/restic.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: cloud_backup_restic_password is defined
+
+- name: Cloud backup | Systemd unit and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - cloud-backup.service
+    - cloud-backup.timer
+
+- name: Cloud backup | Enable daily timer (once restic password is in SOPS)
+  ansible.builtin.systemd_service:
+    name: cloud-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: cloud_backup_restic_password is defined

@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Encrypted offsite backup of APEX and FORGE databases to Google Drive
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cloud-backup/restic.env
+ExecStart=/usr/local/sbin/cloud-backup

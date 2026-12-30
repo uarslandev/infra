@@ -35,57 +35,8 @@ stacks_absent:
   - npm
   - teamspeak
 
-stacks_root: /opt/stacks
-
 # Pinned yt-dlp version for scheduled YouTube Music & SoundCloud playlist caching (stacks/media).
 media_ytdlp_version: "2026.12.12"
-
-# APEX sync server: image built on the VM from this commit of the private repo (read-only deploy key
-# apex_deploy_key in secrets/homelab.sops.yml). Upgrade = new commit here, then --tags apps.
-apex_repo: git@github.com:uarslandev/apex.git
-apex_version: 85973fb39c60b2618065ec06d23179f13e556304
-apex_uid: 10090 # unprivileged PocketBase user; owns /srv/apex/pb_data
-# Keys that may deploy APEX through /usr/local/sbin/apex-deploy (user apex-deploy, forced command):
-# the dev VM's, so a coding agent there ships a release without the age key (how-deploys-work.md).
-apex_deploy_keys:
-  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+6g6JBqaD9zadVgGLyYCJ2GC+ojG920IfTCPIV7LXo dev-vm apex-deploy
-# APEX mail (sign-up confirmation, password reset). Gmail SMTP with an app
-# password, the same arrangement as the alert mail below. The key is the secret
-# apex_smtp_password (make set-secret NAME=apex_smtp_password); an app password
-# needs 2-Step Verification on the Google account.
-#
-# The host stays empty until that secret exists, so the server is never left
-# accepting sign-ups it cannot confirm: pb_hooks/smtp_from_env.pb.js turns SMTP
-# on whenever the host is set, password or not.
-#
-# The sender is the Gmail account itself, not noreply@apex.<domain>: Gmail only
-# sends as an address verified under "Send mail as", and there is no mailbox at
-# the apex subdomain to receive the verification code. Worth revisiting with a
-# transactional provider on the real domain before a public release.
-apex_smtp_host: "{{ 'smtp.gmail.com' if apex_smtp_password is defined else '' }}"
-apex_smtp_port: 587
-# apex_smtp_username (the Gmail address) is the SOPS secret of the same name; mail goes out from it.
-apex_mail_from: "{{ apex_smtp_username }}"
-apex_app_url: "https://apex.{{ homelab_public_domain }}"
-# From https://api.github.com/meta (ssh_keys); pinned so the clone never trusts an unknown host key.
-apex_github_host_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-
-# Portfolio: the personal site (served at the zone root), static Astro site, image built on the VM from this commit of the private repo
-# (read-only deploy key portfolio_deploy_key in secrets/homelab.sops.yml). Upgrade = new commit here, then --tags apps.
-portfolio_repo: git@github.com:uarslandev/portfolio.git
-portfolio_version: 130db86d3fecf93f1e2fb326645c186d13eed958
-portfolio_uid: 10091 # unprivileged user that runs Caddy in the container
-# From https://api.github.com/meta (ssh_keys); same host as apex, pinned so the clone never trusts an unknown key.
-portfolio_github_host_key: "{{ apex_github_host_key }}"
-
-# FORGE: full-stack training app (Postgres + Fastify + nginx/PWA), images built on the VM from this commit
-# of the private repo (read-only deploy key forge_deploy_key in secrets/homelab.sops.yml).
-# Secrets forge_postgres_password + forge_jwt_secret are also in SOPS. Upgrade = new commit here, then --tags apps.
-forge_repo: git@github.com:uarslandev/forge.git
-forge_version: 54d064c6277c63ef5871810cc92028dc1a3e4135
-forge_uid: 10092 # reserved for the stack; the web/api run as the image defaults
-forge_postgres_uid: 70 # postgres:16-alpine runs the server as uid 70; owns /srv/forge/db
-forge_github_host_key: "{{ apex_github_host_key }}"
 
 # Blackbox HTTP checks (alert if a service stops answering).
 monitoring_http_probes:

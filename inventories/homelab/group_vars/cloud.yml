@@ -1,0 +1,14 @@
+---
+# Oracle Cloud Always-Free ARM64 VM (batcave): runs the public-facing stacks 24/7 so the home Xeon
+# server can stay powered off except for weekly Immich/Nextcloud syncs.
+# No virtiofs shares: /srv/apex and /srv/forge live on the local 195 GB boot volume and are backed up
+# daily (encrypted via restic + rclone) to Google Drive.
+docker_host_virtiofs_mounts: {}
+
+stacks_enabled:
+  - portfolio
+  - apex
+  - forge
+  - cloudflared
+
+stacks_absent: []

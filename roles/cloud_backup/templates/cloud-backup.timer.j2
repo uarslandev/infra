@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Daily encrypted offsite backup of APEX and FORGE to Google Drive
+
+[Timer]
+OnCalendar={{ cloud_backup_calendar }}
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
