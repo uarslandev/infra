@@ -1,7 +1,8 @@
 ---
 # Older one-line .list entries for repos the roles now add as deb822 .sources use
 # another key. apt refuses two Signed-By values for one source and then reads no
-# sources at all, so remove them before the first apt update.
+# sources at all, so remove them before the first apt update. Also clean up any
+# broken 1password repo files left behind by earlier runs (e.g. aarch64 URL).
 - name: "System | {{ ansible_facts['distribution'] }} | Remove legacy APT repository files"
   ansible.builtin.file:
     path: "/etc/apt/sources.list.d/{{ item }}"
@@ -9,6 +10,8 @@
   loop:
     - hashicorp.list
     - apt_releases_hashicorp_com.list
+    - 1password.sources
+    - 1password.list
   become: true
   when: can_install_packages | default(false)
 

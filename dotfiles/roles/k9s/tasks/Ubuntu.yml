@@ -34,7 +34,7 @@
   block:
     - name: "K9s | Define k9s_file"
       ansible.builtin.set_fact:
-        k9s_file: "k9s_Linux_amd64"
+        k9s_file: "k9s_Linux_{{ ansible_facts['machine'] | replace('x86_64', 'amd64') | replace('aarch64', 'arm64') }}"
 
     - name: "K9s | Ensure clean download destination"
       ansible.builtin.file:

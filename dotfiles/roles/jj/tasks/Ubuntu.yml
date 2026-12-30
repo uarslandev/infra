@@ -30,7 +30,7 @@
   block:
     - name: "JJ | Define jj_file"
       ansible.builtin.set_fact:
-        jj_file: "jj-{{ jj_latest_release }}-x86_64-unknown-linux-musl"
+        jj_file: "jj-{{ jj_latest_release }}-{{ ansible_facts['machine'] }}-unknown-linux-musl"
 
     - name: "JJ | Ensure clean download destination"
       ansible.builtin.file:

@@ -92,6 +92,13 @@
       become: true
       register: docker_group_add
 
+    # Don't overwrite an existing /etc/docker/daemon.json (e.g. server hosts like batcave/dev-vm
+    # managed by roles/docker_host use /var/lib/docker; switching data-root would hide running stacks).
+    - name: "Docker | Check existing daemon.json"
+      ansible.builtin.stat:
+        path: /etc/docker/daemon.json
+      register: docker_daemon_json
+
     # Creating the data dir as root would also create ~/.local/lib as root (mode 0710), locking the
     # user out of it (npm --prefix ~/.local then fails with EACCES). Create/repair the parent first.
     - name: "Docker | Ensure ~/.local/lib belongs to the user"
@@ -109,6 +116,7 @@
         state: directory
         mode: "0710"
       become: true
+      when: not docker_daemon_json.stat.exists
 
     - name: "Docker | Copy daemon.json"
       ansible.builtin.template:
@@ -117,6 +125,7 @@
         mode: "0644"
       become: true
       notify: restart_docker
+      when: not docker_daemon_json.stat.exists
 
     - name: "Docker | Installation complete"
       ansible.builtin.debug:

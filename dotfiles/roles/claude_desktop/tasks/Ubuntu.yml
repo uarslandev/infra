@@ -1,10 +1,18 @@
 ---
-# Claude Desktop is Debian/Ubuntu only (beta); there is no Arch or Fedora package.
+# Claude Desktop is a GUI app for Debian/Ubuntu desktops (no Arch or Fedora package).
+- name: "Claude Desktop | Detect desktop environment"
+  ansible.builtin.command: systemctl get-default
+  register: claude_desktop_systemd_target
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
 - name: "Claude Desktop | Install from Anthropic's apt repository"
   become: true
   when:
     - can_become | default(false)
     - not (ansible_host_environment_is_wsl | default(false))
+    - claude_desktop_systemd_target.stdout == 'graphical.target'
   block:
     - name: "Claude Desktop | gnupg for key verification"
       ansible.builtin.apt:
@@ -68,11 +76,19 @@
         update_cache: true
 
     # Cowork runs tasks in a QEMU/KVM VM and needs /dev/vhost-vsock, which only the kvm group can open.
+    - name: "Claude Desktop | Check kvm group"
+      ansible.builtin.command: getent group kvm
+      register: claude_desktop_kvm_group
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
     - name: "Claude Desktop | Add user to kvm group (Cowork)"
       ansible.builtin.user:
         name: "{{ ansible_facts['user_id'] }}"
         groups: kvm
         append: true
+      when: claude_desktop_kvm_group.rc == 0
 
 - name: "Claude Desktop | Package install skipped (no sudo)"
   ansible.builtin.debug:

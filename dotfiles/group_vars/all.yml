@@ -18,7 +18,6 @@ default_roles:
   # === Core ===
   - system
   - packages  # base packages per distro (Arch: full pacman/AUR lists, see roles/packages/vars)
-  - 1password  # installed early so secret-backed roles can read the vault
   - fonts
   - git
   - bash
@@ -102,6 +101,7 @@ default_roles:
   - borders
 
   # === Available but off by default (uncomment to enable) ===
+  # - 1password   # 1Password desktop + CLI (x86_64 desktop; opt-in if you use 1Password)
   # - awesomewm   # installs a full desktop stack - Ubuntu task file only
   # - alacritty
   # - claude

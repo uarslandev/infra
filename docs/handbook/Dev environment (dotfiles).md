@@ -31,8 +31,8 @@ That is also why your homelab clone in WSL is `~/.infra`.
   sit next to it in `roles/<tool>/files/`.
 - **Which roles run**: `default_roles` in `dotfiles/group_vars/all.yml`, minus `exclude_roles` (and per
   distribution). Your git name/email are there too.
-- **Secrets** come from 1Password (`op://…` references), never from the repo; secret tasks use
-  `no_log`.
+- **Secrets** (optional): the `1password` role is off by default in `dotfiles/group_vars/all.yml`. If
+  enabled, secret-backed roles read `op://…` references using `no_log`; otherwise they fall back cleanly.
 
 ## Daily use
 

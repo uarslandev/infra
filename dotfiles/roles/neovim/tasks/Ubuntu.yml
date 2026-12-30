@@ -270,7 +270,7 @@
 
         - name: "Neovim | Download and extract ripgrep"
           ansible.builtin.unarchive:
-            src: "https://github.com/BurntSushi/ripgrep/releases/download/{{ rg_latest_release.json.tag_name }}/ripgrep-{{ rg_latest_release.json.tag_name }}-x86_64-unknown-linux-musl.tar.gz"
+            src: "https://github.com/BurntSushi/ripgrep/releases/download/{{ rg_latest_release.json.tag_name }}/ripgrep-{{ rg_latest_release.json.tag_name }}-{{ 'aarch64-unknown-linux-gnu' if ansible_facts['machine'] == 'aarch64' else 'x86_64-unknown-linux-musl' }}.tar.gz"
             dest: "{{ ansible_facts['env']['HOME'] }}/.local"
             remote_src: yes
             creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/rg"
