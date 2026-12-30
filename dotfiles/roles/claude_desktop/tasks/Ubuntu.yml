@@ -1,18 +1,27 @@
 ---
 # Claude Desktop is a GUI app for Debian/Ubuntu desktops (no Arch or Fedora package).
-- name: "Claude Desktop | Detect desktop environment"
-  ansible.builtin.command: systemctl get-default
-  register: claude_desktop_systemd_target
-  changed_when: false
-  failed_when: false
-  check_mode: false
+# Ubuntu cloud images default to graphical.target even when headless, so check for a
+# real display manager or desktop session.
+- name: "Claude Desktop | Check for display manager"
+  ansible.builtin.stat:
+    path: /etc/systemd/system/display-manager.service
+  register: claude_desktop_display_manager
+
+- name: "Claude Desktop | Check for desktop sessions"
+  ansible.builtin.find:
+    paths:
+      - /usr/share/xsessions
+      - /usr/share/wayland-sessions
+    patterns: "*.desktop"
+    file_type: file
+  register: claude_desktop_sessions
 
 - name: "Claude Desktop | Install from Anthropic's apt repository"
   become: true
   when:
     - can_become | default(false)
     - not (ansible_host_environment_is_wsl | default(false))
-    - claude_desktop_systemd_target.stdout == 'graphical.target'
+    - claude_desktop_display_manager.stat.exists or (claude_desktop_sessions.matched | default(0) > 0)
   block:
     - name: "Claude Desktop | gnupg for key verification"
       ansible.builtin.apt:
