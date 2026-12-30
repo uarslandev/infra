@@ -20,6 +20,8 @@ vim.opt.smartcase = true -- Case sensitive if uppercase in search
 
 -- Visual settings
 vim.opt.termguicolors = true -- Enable 24-bit colors
+-- infra: declare dark background explicitly so Neovim skips OSC 11 polling on startup (WSL/Windows Terminal)
+vim.opt.background = "dark"
 vim.opt.signcolumn = "yes" -- Always show sign column
 vim.opt.showmatch = true -- Highlight matching brackets
 vim.opt.matchtime = 2 -- How long to show matching bracket
@@ -38,7 +40,9 @@ vim.opt.undofile = true -- Persistent undo
 vim.opt.undodir = vim.fn.expand("~/.cache/nvim/undodir") -- Undo directory
 vim.opt.updatetime = 300 -- Faster completion
 vim.opt.timeoutlen = 500 -- Key timeout duration
-vim.opt.ttimeoutlen = 0 -- Key code timeout
+-- infra: 0 ms breaks multi-byte terminal query responses over WSL/Windows Terminal ConPTY
+-- (ESC times out and the following "P" from XTVERSION pastes the clipboard on startup).
+vim.opt.ttimeoutlen = 50 -- Key code timeout
 
 -- Behavior settings
 vim.opt.iskeyword:append("-") -- Treat dash as part of word
